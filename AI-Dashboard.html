@@ -19629,16 +19629,18 @@ body { background: #0b1120; color: #cbd5e1; font-family: 'Inter', system-ui, san
 .flow-item:last-child { border-bottom: none; }
 .surprise-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
-  margin: 24px 0;
+  margin: 0;
 }
 .surprise-card {
   background: rgba(15, 23, 42, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
-  padding: 18px 20px;
+  padding: 16px 18px;
   transition: all 0.25s ease;
+  display: flex;
+  flex-direction: column;
 }
 .surprise-card:hover {
   border-color: rgba(255, 255, 255, 0.16);
@@ -19649,7 +19651,7 @@ body { background: #0b1120; color: #cbd5e1; font-family: 'Inter', system-ui, san
 .surprise-card.card-bear { border-top: 2px solid rgba(56, 189, 248, 0.6); }
 .surprise-card.card-gold { border-top: 2px solid rgba(16, 185, 129, 0.6); }
 .card-title {
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 700;
   color: #f8fafc;
   margin-bottom: 6px;
@@ -19669,10 +19671,29 @@ body { background: #0b1120; color: #cbd5e1; font-family: 'Inter', system-ui, san
 .surprise-card.card-bear .card-value { color: #38bdf8; }
 .surprise-card.card-gold .card-value { color: #10b981; }
 .surprise-card p {
-  font-size: 0.875rem !important;
+  font-size: 0.86rem !important;
   color: #94a3b8 !important;
-  line-height: 1.6 !important;
+  line-height: 1.55 !important;
   margin: 0 !important;
+  flex-grow: 1;
+}
+@media (max-width: 991px) {
+  .surprise-cards-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+  }
+  .surprise-cards-grid > .surprise-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 640px) {
+  .surprise-cards-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  .surprise-cards-grid > .surprise-card:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
 }
 .sc-head {
   display: flex;
