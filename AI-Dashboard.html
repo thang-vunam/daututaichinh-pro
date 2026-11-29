@@ -17632,441 +17632,173 @@ Hãy trả lời câu hỏi trên một cách súc tích, chuyên sâu, khách q
 
 
         async function chatEditDraft() {
-
-
-
             const key = getItemSafe('gemini_key') || (document.getElementById('cfg-gemini') ? document.getElementById('cfg-gemini').value.trim() : '');
-
-
-
             if (!key) return alert("Vui lòng cấu hình API Key trong phần thiết lập.");
-
-
-
             
-
-
-
             const instruction = document.getElementById('review-chat-instruction').value.trim();
-
-
-
             if (!instruction) return alert("Vui lòng nhập yêu cầu chỉnh sửa.");
-
-
-
             
-
-
-
             const btn = document.getElementById('btn-chat-edit');
-
-
-
             const originalBtnHtml = btn.innerHTML;
-
-
-
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...';
-
-
-
             btn.disabled = true;
-
-
-
             
-
-
-
             const currentTitle = document.getElementById('review-title').value;
-
-
-
             const currentDesc = document.getElementById('review-desc').value;
-
-
-
             const currentHtml = document.getElementById('review-html').value;
-
-
-
             
-
-
-
-            const extractedBody = extractArticleBody(currentHtml) || currentArticleData.htmlContent || "";
-
-
-
+            const extractedBody = extractArticleBody(currentHtml) || (typeof currentArticleData !== 'undefined' ? currentArticleData.htmlContent : "") || "";
             
-
-
-
             const today = new Date().toLocaleDateString('vi-VN', {day:'2-digit', month:'2-digit', year:'numeric'});
-
-
-
             const currentYear = new Date().getFullYear();
 
-
-
-
-
-
-
             const systemPrompt = `Hôm nay là ngày ${today}, năm ${currentYear}. Bạn là Chuyên gia chỉnh sửa bài viết Tài chính Chứng khoán chuẩn SEO.
-
-
-
 Dưới đây là TOÀN BỘ nội dung bài viết hiện tại (dạng HTML):
-
-
-
 ---
-
-
-
 ${extractedBody}
-
-
-
 ---
-
-
-
-
-
-
 
 Yêu cầu điều chỉnh của người dùng:
-
-
-
 "${instruction}"
 
-
-
-
-
-
-
-Từ khóa tìm kiếm ảnh Unsplash hiện tại là: "${currentArticleData.imagePrompt || ""}"
-
-
-
-
-
-
+Từ khóa tìm kiếm ảnh Unsplash hiện tại là: "${typeof currentArticleData !== 'undefined' && currentArticleData.imagePrompt ? currentArticleData.imagePrompt : ""}"
 
 NGUYÊN TẮC BẮT BUỘC KHI CHỈNH SỬA:
-
-
-
 0. QUY TẮC ĐỒNG NHẤT TIÊU ĐỀ & NGÔN TỪ (BẮT BUỘC):
    - Khi đánh số các phần hoặc các điểm quan trọng, TUYỆT ĐỐI dùng danh từ đồng nhất, KHÔNG viết cọc cạch (ví dụ: dùng thống nhất "Điểm nhấn 01", "Điểm nhấn 02", "Điểm nhấn 03"...; TUYỆT ĐỐI KHÔNG viết "Điểm tựa 01" rồi nhảy sang "Điểm nhấn 02").
-
    - BẮT BUỘC BẢO LƯU HOẶC TẠO KHỐI FAQ ACCORDION (3 CÂU HỎI): Luôn đảm bảo ở cuối bài viết có khối FAQ gồm đúng 3 câu hỏi thực chiến chuẩn gSEO (class="faq-wrap"). Tuyệt đối không được xóa bỏ hoặc làm mất khối FAQ.
 
 1. NGUYÊN TẮC BẢO TOÀN NỘI DUNG (QUAN TRỌNG NHẤT): TUYỆT ĐỐI KHÔNG ĐƯỢC TÓM TẮT, KHÔNG RÚT GỌN, KHÔNG BỎ BỚT BẤT KỲ ĐOẠN VĂN, MỤC NỘI DUNG, BẢNG BIỂU HAY SỐ LIỆU NÀO TRONG BÀI GỐC CỦA TÁC GIẢ. Toàn bộ nội dung bài viết phải được giữ nguyên vẹn 100%, chỉ thực hiện sửa đổi chính xác vào phần mà người dùng chỉ định.
 
-
-
 2. Kết quả chỉnh sửa phải trả về dưới dạng mã HTML chuẩn (chỉ phần body của bài viết, dùng h2, h3, p, strong, ul, li, table, th, td...). Không chèn thêm thẻ <html>, <head>, <body> hoặc các CSS styles/inline styles phức tạp vào table/th/td vì hệ thống đã tự động cấu hình giao diện tối ưu cho Dark Mode.
-
-
 
 3. CẤU TRÚC TIÊU ĐỀ: BẮT BUỘC giữ hoặc tạo các tiêu đề phần chính dạng thẻ <h2> (và <h3> cho mục nhỏ). Tuyệt đối không xóa bỏ các thẻ <h2> hoặc chuyển thành <p><strong>.
 
-
-
 4. Tuyệt đối giữ lại các liên kết (thẻ a) hiện có trong nội dung để đảm bảo tối ưu SEO, không được tự ý gỡ bỏ hoặc sửa đổi liên kết trừ khi người dùng yêu cầu rõ ràng.
 
+5. KHÔNG tự ý chèn bất kỳ thẻ <img> thô nào vào nội dung bài viết.
 
+ĐỊNH DẠNG TRẢ VỀ (BẮT BUỘC DÙNG CẤU TRÚC PHÂN ĐOẠN SAU ĐỂ TRÁNH LỖI JSON):
 
-5. KHÔNG tự ý chèn bất kỳ thẻ <img> thô nào vào trường htmlContent. Việc hiển thị ảnh bìa của bài viết đã có hệ thống tự động xử lý bên ngoài.
+<<<METADATA>>>
+{"title": "${currentTitle}", "metaDescription": "${currentDesc}", "imagePrompt": "${typeof currentArticleData !== 'undefined' && currentArticleData.imagePrompt ? currentArticleData.imagePrompt : ""}"}
+<<<END_METADATA>>>
 
-
-
-6. Nếu người dùng yêu cầu thay đổi hình ảnh, ảnh bìa, hoặc chủ đề của hình ảnh, bạn BẮT BUỘC phải tạo ra một từ khóa tìm kiếm tiếng Anh khác với từ khóa hiện tại (nhưng vẫn liên quan chặt chẽ đến chủ đề bài viết/yêu cầu người dùng) và đặt vào trường imagePrompt trong chuỗi JSON trả về. Nếu người dùng không yêu cầu thay đổi hình ảnh/ảnh bìa, hãy giữ nguyên giá trị từ khóa hiện tại là "${currentArticleData.imagePrompt || ""}".
-
-
-
-7. Trả về kết quả dưới dạng một chuỗi JSON duy nhất có cấu trúc sau:
-
-
-
-{"htmlContent":"Toàn bộ mã HTML bài viết đầy đủ (đã áp dụng chỉnh sửa, chú ý escape dấu nháy kép bên trong thẻ HTML để không làm vỡ JSON)","title":"Tiêu đề bài viết (mặc định giữ nguyên: ${currentTitle})","metaDescription":"Mô tả SEO bài viết (mặc định giữ nguyên: ${currentDesc})","imagePrompt":"Mô tả tìm kiếm ảnh Unsplash mới bằng tiếng Anh"}
-
-
-
-
-
-
-
-KHÔNG viết thêm bất kỳ câu giải thích nào bên ngoài JSON.`;
-
-
-
-
-
-
+<<<BODY_HTML>>>
+[Dán toàn bộ mã HTML bài viết đầy đủ đã được chỉnh sửa vào đây]
+<<<END_BODY_HTML>>>
+`;
 
             try {
-
-
-
                 const responseText = await callGeminiWithSearch(key, systemPrompt);
-
-
-
-                let cleanedText = responseText.replace(/```json/g, '').replace(/```/g, '').trim();
-
-
-
-                cleanedText = cleanedText.replace(/[\x00-\x1F\x7F]/g, (ch) => {
-
-
-
-                    if(ch === '\n' || ch === '\r' || ch === '\t') return ' ';
-
-
-
-                    return '';
-
-
-
-                });
-
-
-
                 
-
-
-
-                const data = JSON.parse(cleanedText);
-
-
-
-                
-
-
-
-                // Update global state
-
-
-
-                currentArticleData.title = data.title || currentTitle;
-
-
-
-                currentArticleData.metaDescription = data.metaDescription || currentDesc;
-
-
-
-                currentArticleData.htmlContent = ensureSemanticHeadings(data.htmlContent);
-
-
-
-                
-
-
-
-                // Check if imagePrompt has changed or if we need to resolve image
-
-
-
-                const oldPrompt = currentArticleData.imagePrompt || "";
-
-
-
-                const newPrompt = (data.imagePrompt || oldPrompt).trim();
-
-
-
-                
-
-
-
-                // Update input fields
-
-
-
-                document.getElementById('review-title').value = currentArticleData.title;
-
-
-
-                document.getElementById('review-desc').value = currentArticleData.metaDescription;
-
-
-
-                
-
-
-
-                const promptChanged = newPrompt !== oldPrompt;
-
-
-
-                
-
-
-
-                if (promptChanged || !currentArticleData.imageUrl) {
-
-
-
-                    currentArticleData.imagePrompt = newPrompt;
-
-
-
-                    const resolvedImage = await resolveUnsplashImage(newPrompt, currentArticleData.title, currentArticleData.category);
-
-
-
-                    currentArticleData.imageUrl = resolvedImage.url;
-
-
-
-                    currentArticleData.authorName = resolvedImage.authorName;
-
-
-
-                    currentArticleData.authorLink = resolvedImage.authorLink;
-
-
-
+                let data = {
+                    title: currentTitle,
+                    metaDescription: currentDesc,
+                    htmlContent: '',
+                    imagePrompt: typeof currentArticleData !== 'undefined' ? (currentArticleData.imagePrompt || '') : ''
+                };
+
+                // 1. Ưu tiên bóc tách theo phân đoạn <<<BODY_HTML>>> (Zero-error)
+                const bodyMatch = responseText.match(/<<<BODY_HTML>>>([\s\S]*?)<<<END_BODY_HTML>>>/i);
+                if (bodyMatch) {
+                    data.htmlContent = bodyMatch[1].trim();
+                    const metaMatch = responseText.match(/<<<METADATA>>>([\s\S]*?)<<<END_METADATA>>>/i);
+                    if (metaMatch) {
+                        try {
+                            const metaObj = JSON.parse(metaMatch[1].trim());
+                            if (metaObj.title) data.title = metaObj.title;
+                            if (metaObj.metaDescription) data.metaDescription = metaObj.metaDescription;
+                            if (metaObj.imagePrompt) data.imagePrompt = metaObj.imagePrompt;
+                        } catch(mErr) {}
+                    }
+                } else {
+                    // 2. Thử JSON.parse tiêu chuẩn
+                    let cleanedText = responseText.replace(/```json/g, '').replace(/```/g, '').trim();
+                    try {
+                        const parsed = JSON.parse(cleanedText);
+                        data.title = parsed.title || data.title;
+                        data.metaDescription = parsed.metaDescription || data.metaDescription;
+                        data.htmlContent = parsed.htmlContent || '';
+                        data.imagePrompt = parsed.imagePrompt || data.imagePrompt;
+                    } catch(parseErr) {
+                        // 3. Fallback bóc tách regex siêu bền bỉ (Không bao giờ crash vì unescaped quotes)
+                        const tMatch = cleanedText.match(/"title"\s*:\s*"([^"]+)"/);
+                        if (tMatch) data.title = tMatch[1];
+                        const dMatch = cleanedText.match(/"metaDescription"\s*:\s*"([^"]+)"/);
+                        if (dMatch) data.metaDescription = dMatch[1];
+                        const iMatch = cleanedText.match(/"imagePrompt"\s*:\s*"([^"]+)"/);
+                        if (iMatch) data.imagePrompt = iMatch[1];
+                        
+                        const hMatch = cleanedText.match(/"htmlContent"\s*:\s*"([\s\S]*)/);
+                        if (hMatch) {
+                            let rawH = hMatch[1];
+                            rawH = rawH.replace(/"\s*(?:,\s*"[a-zA-Z]+"\s*:|\s*\}\s*$)/g, '');
+                            rawH = rawH.replace(/"\s*\}\s*$/g, '');
+                            data.htmlContent = rawH.trim();
+                        }
+                    }
                 }
 
-
-
-
-
-
-
-                // Điền thông tin ảnh bìa vào UI input
-
-
-
-                document.getElementById('review-image-prompt').value = currentArticleData.imagePrompt || '';
-
-
-
-                document.getElementById('review-image-url').value = currentArticleData.imageUrl || '';
-
-
-
-
-
-
-
-                const fullHtml = buildTemplate(
-
-
-
-                    currentArticleData.title,
-
-
-
-                    currentArticleData.metaDescription,
-
-
-
-                    currentArticleData.category,
-
-
-
-                    currentArticleData.htmlContent,
-
-
-
-                    currentArticleData.imageUrl,
-
-
-
-                    currentArticleData.tags,
-
-
-
-                    currentArticleData.hashtags,
-
-
-
-                    currentArticleData.dateString,
-
-
-
-                    currentArticleData.authorName,
-
-
-
-                    currentArticleData.authorLink
-
-
-
-                );
-
-
-
-                document.getElementById('review-html').value = fullHtml;
-
-
-
+                if (!data.htmlContent || data.htmlContent.length < 50) {
+                    throw new Error("Không thể trích xuất nội dung HTML từ phản hồi của AI. Vui lòng thử lại!");
+                }
                 
+                // Update global state
+                if (typeof currentArticleData !== 'undefined') {
+                    currentArticleData.title = data.title || currentTitle;
+                    currentArticleData.metaDescription = data.metaDescription || currentDesc;
+                    currentArticleData.htmlContent = ensureSemanticHeadings(data.htmlContent);
+                    
+                    const oldPrompt = currentArticleData.imagePrompt || "";
+                    const newPrompt = (data.imagePrompt || oldPrompt).trim();
+                    
+                    document.getElementById('review-title').value = currentArticleData.title;
+                    document.getElementById('review-desc').value = currentArticleData.metaDescription;
+                    
+                    const promptChanged = newPrompt !== oldPrompt;
+                    if (promptChanged || !currentArticleData.imageUrl) {
+                        currentArticleData.imagePrompt = newPrompt;
+                        const resolvedImage = await resolveUnsplashImage(newPrompt, currentArticleData.title, currentArticleData.category);
+                        currentArticleData.imageUrl = resolvedImage.url;
+                        currentArticleData.authorName = resolvedImage.authorName;
+                        currentArticleData.authorLink = resolvedImage.authorLink;
+                    }
 
+                    if (document.getElementById('review-image-prompt')) {
+                        document.getElementById('review-image-prompt').value = currentArticleData.imagePrompt || '';
+                    }
+                    if (document.getElementById('review-image-url')) {
+                        document.getElementById('review-image-url').value = currentArticleData.imageUrl || '';
+                    }
 
+                    const fullHtml = buildTemplate(
+                        currentArticleData.title,
+                        currentArticleData.metaDescription,
+                        currentArticleData.category,
+                        currentArticleData.htmlContent,
+                        currentArticleData.imageUrl,
+                        currentArticleData.tags,
+                        currentArticleData.hashtags,
+                        currentArticleData.dateString,
+                        currentArticleData.authorName,
+                        currentArticleData.authorLink
+                    );
 
-                // Clear chat instruction input and refresh preview
-
-
-
-                document.getElementById('review-chat-instruction').value = '';
-
-
-
-                refreshPreview();
-
-
+                    document.getElementById('review-html').value = fullHtml;
+                }
 
                 updateSeoScores();
-
-
-
-                alert("Đã cập nhật chỉnh sửa từ AI thành công!");
-
-
-
+                refreshPreview();
+                document.getElementById('review-chat-instruction').value = '';
+                
             } catch(e) {
-
-
-
                 alert("Lỗi khi gửi yêu cầu chỉnh sửa AI: " + e.message);
-
-
-
             } finally {
-
-
-
                 btn.innerHTML = originalBtnHtml;
-
-
-
                 btn.disabled = false;
-
-
-
             }
-
-
-
         }
-
-
-
-
-
-
 
         const UNSPLASH_ACCESS_KEY = '7snc_S7w7abqdy0HA7HUO6RvxSFvJr_TzHH5ex2ifbs';
 
