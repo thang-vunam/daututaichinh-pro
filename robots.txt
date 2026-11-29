@@ -1,34 +1,55 @@
 # robots.txt for daututaichinh.pro
-# Allow all standard search engines
+
+# Disallow internal tools and staging previews for all bots
 User-agent: *
+Disallow: /AI-Dashboard.html
+Disallow: /preview.html
 Allow: /
 
 # Welcome AI & LLM Web Crawlers
 User-agent: GPTBot
+Disallow: /AI-Dashboard.html
+Disallow: /preview.html
 Allow: /
 
 User-agent: ChatGPT-User
+Disallow: /AI-Dashboard.html
+Disallow: /preview.html
 Allow: /
 
 User-agent: PerplexityBot
+Disallow: /AI-Dashboard.html
+Disallow: /preview.html
 Allow: /
 
 User-agent: ClaudeBot
+Disallow: /AI-Dashboard.html
+Disallow: /preview.html
 Allow: /
 
 User-agent: anthropic-ai
+Disallow: /AI-Dashboard.html
+Disallow: /preview.html
 Allow: /
 
 User-agent: Google-Extended
+Disallow: /AI-Dashboard.html
+Disallow: /preview.html
 Allow: /
 
 User-agent: Applebot-Extended
+Disallow: /AI-Dashboard.html
+Disallow: /preview.html
 Allow: /
 
 User-agent: Bingbot
+Disallow: /AI-Dashboard.html
+Disallow: /preview.html
 Allow: /
 
 User-agent: cohere-ai
+Disallow: /AI-Dashboard.html
+Disallow: /preview.html
 Allow: /
 
 # Sitemaps and AI Context
