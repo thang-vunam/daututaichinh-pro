@@ -374,7 +374,7 @@
 
 
 
-        input[type="text"], select, textarea {
+        input[type="text"], input[type="password"], select, textarea {
 
 
 
@@ -1496,7 +1496,7 @@ blockquote.article-quote p, blockquote p {
   font-size: 1.15rem;
   font-weight: 700;
   margin-top: 4px;
-  color: #fbbf24 !important;
+  /* color controlled by market state */
   font-family: var(--font-mono, monospace) !important;
   font-variant-numeric: tabular-nums;
 }
@@ -1506,6 +1506,168 @@ blockquote.article-quote p, blockquote p {
 
 
 
+
+
+/* ==========================================================================
+   MOBILE & TABLET RESPONSIVE OVERHAUL (max-width: 768px)
+   ========================================================================== */
+@media screen and (max-width: 768px) {
+    body {
+        flex-direction: column !important;
+        width: 100% !important;
+        overflow-x: hidden !important;
+    }
+    
+    .sidebar {
+        width: 100% !important;
+        min-height: unset !important;
+        height: auto !important;
+        padding: 12px 14px !important;
+        border-right: none !important;
+        border-bottom: 1px solid var(--border) !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+        position: relative !important;
+    }
+    
+    .logo {
+        margin-bottom: 0 !important;
+        font-size: 1.1rem !important;
+    }
+    
+    .sidebar > div:last-child {
+        display: none !important;
+    }
+    
+    .sidebar .nav-item {
+        margin-bottom: 0 !important;
+        padding: 6px 12px !important;
+        font-size: 0.82rem !important;
+        border-radius: 20px !important;
+        background: rgba(255, 255, 255, 0.05) !important;
+    }
+    
+    .main {
+        width: 100% !important;
+        padding: 16px 12px !important;
+        overflow-x: hidden !important;
+    }
+    
+    .header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+        margin-bottom: 18px !important;
+    }
+    
+    .header h1 {
+        font-size: 1.4rem !important;
+        line-height: 1.25 !important;
+    }
+    
+    .header p {
+        font-size: 0.82rem !important;
+    }
+    
+    #connection-status {
+        align-self: flex-start !important;
+        white-space: nowrap !important;
+        font-size: 0.78rem !important;
+        padding: 5px 10px !important;
+    }
+    
+    .glass-card {
+        padding: 16px 12px !important;
+        border-radius: 12px !important;
+        margin-bottom: 14px !important;
+    }
+    
+    .grid-2 {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+    
+    .mode-toggle {
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+    }
+    
+    .mode-btn {
+        width: 100% !important;
+        text-align: center !important;
+        justify-content: center !important;
+        padding: 10px 12px !important;
+        font-size: 0.88rem !important;
+    }
+    
+    .btn {
+        width: 100% !important;
+        justify-content: center !important;
+        min-height: 44px !important;
+        font-size: 0.92rem !important;
+    }
+    
+    #btn-generate {
+        padding: 12px 18px !important;
+        font-size: 1rem !important;
+    }
+
+    input[type="text"], input[type="password"], select, textarea {
+        font-size: 16px !important;
+        min-height: 44px !important;
+    }
+    
+    #settings-modal {
+        padding: 12px !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+    
+    .modal-content {
+        width: 95% !important;
+        max-width: 440px !important;
+        max-height: 90vh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding: 20px 16px !important;
+        margin: auto !important;
+        position: relative !important;
+        border-radius: 14px !important;
+    }
+    
+    .modal-content button[onclick*="closeSettings"] {
+        position: absolute !important;
+        top: 10px !important;
+        right: 12px !important;
+        width: 36px !important;
+        height: 36px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 1.4rem !important;
+        border-radius: 50% !important;
+    }
+    
+    .step3-split-view {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+    }
+    
+    #preview-frame {
+        min-height: 520px !important;
+        width: 100% !important;
+    }
+
+    .glass-card .btn {
+        margin-bottom: 8px !important;
+    }
+}
 
 </style>
 
@@ -10462,7 +10624,20 @@ main {
             if (firstBrace !== -1 && lastBrace > firstBrace) {
                 candidate = candidate.substring(firstBrace, lastBrace + 1).trim();
             } else {
-                // AI phản hồi câu văn hoặc từ chối thay vì JSON
+                // AI phản hồi câu văn hoặc từ chối thay vì JSON -> Kiểm tra xem có HTML trực tiếp không
+                const firstTag = candidate.search(/<(?:h[1-6]|p|div|table)\b/i);
+                if (firstTag !== -1 && candidate.length > 200) {
+                    return {
+                        title: 'Bài viết phân tích thị trường',
+                        slug: '',
+                        metaDescription: 'Bài viết phân tích dữ liệu và nhận định thị trường tài chính chứng khoán.',
+                        htmlContent: candidate.substring(firstTag).trim(),
+                        imagePrompt: '',
+                        keyMetrics: [],
+                        tags: [],
+                        hashtags: []
+                    };
+                }
                 throw new Error("AI không trả về định dạng JSON bài viết (Nội dung: \"" + candidate.slice(0, 120).replace(/[\r\n]+/g, ' ') + "...\"). Vui lòng bấm 'Bắt đầu viết Bản nháp' lại!");
             }
 
@@ -17778,6 +17953,17 @@ NGUYÊN TẮC BẮT BUỘC KHI CHỈNH SỬA:
                             rawH = rawH.replace(/"\s*(?:,\s*"[a-zA-Z]+"\s*:|\s*\}\s*$)/g, '');
                             rawH = rawH.replace(/"\s*\}\s*$/g, '');
                             data.htmlContent = rawH.trim();
+                        }
+                    }
+
+                    // 4. Fallback nhận diện HTML thuần trực tiếp nếu AI trả về HTML mà không bọc JSON
+                    if (!data.htmlContent || data.htmlContent.length < 50) {
+                        let rawHtmlCandidate = responseText.replace(/```(?:html|json)?/gi, '').replace(/```/g, '').trim();
+                        const firstTag = rawHtmlCandidate.search(/<(?:h[1-6]|p|div|ul|ol|table|section|article)\b/i);
+                        if (firstTag !== -1) {
+                            data.htmlContent = rawHtmlCandidate.substring(firstTag).trim();
+                        } else if (rawHtmlCandidate.length > 50 && (rawHtmlCandidate.includes('</') || rawHtmlCandidate.includes('/>'))) {
+                            data.htmlContent = rawHtmlCandidate;
                         }
                     }
                 }
