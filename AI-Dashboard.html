@@ -15074,6 +15074,11 @@ ${subCardsHtml}
             
             // Xử lý khi gặp lỗi (400, 404 Model không tồn tại hoặc bị đổi tên, 429 Quota, 503)
             if(!res.ok) {
+                const errMsg = data.error?.message || '';
+                // Nếu lỗi do chính API Key (sai key, hết hạn, chưa kích hoạt) -> Dừng ngay để người dùng biết thay key
+                if(errMsg.toLowerCase().includes('api key') || res.status === 401 || res.status === 403) {
+                    throw new Error(`Gemini API Key trong máy của bạn không hợp lệ hoặc đã hết hạn!\n\nVui lòng vào mục "Cấu hình API" để dán lại API Key chuẩn.`);
+                }
                 // Force refresh danh sách live model từ Google khi gặp lỗi
                 const liveModels = await fetchLiveGeminiModels(apiKey, true);
                 const nextModel = liveModels.find(m => !currentTried.includes(m)) || FALLBACK_MODELS.find(m => !currentTried.includes(m));
@@ -15127,6 +15132,10 @@ ${subCardsHtml}
             }
             
             if(!res.ok) {
+                const errMsg = data.error?.message || '';
+                if(errMsg.toLowerCase().includes('api key') || res.status === 401 || res.status === 403) {
+                    throw new Error(`Gemini API Key trong máy của bạn không hợp lệ hoặc đã hết hạn!\n\nVui lòng vào mục "Cấu hình API" để dán lại API Key chuẩn.`);
+                }
                 debugEl.innerText = '⚠️ Đang dùng AI phân tích trực tiếp...';
                 debugEl.style.color = '#facc15';
                 setTimeout(() => { debugEl.innerText = ''; }, 4000);
