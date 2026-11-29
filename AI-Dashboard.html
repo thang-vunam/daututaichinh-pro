@@ -3117,37 +3117,12 @@ Bạn có thể viết:
 
 
                 <select id="cfg-model">
-
-
-
-                    <option value="auto">✨ Tự động chọn Model mới nhất (Khuyên dùng)</option>
-
-
-
-                    <option value="gemini-flash-latest">⚡ Gemini Flash Latest (Bản mới nhất, Tự cập nhật)</option>
-
-
-
-                    <option value="gemini-3.1-flash-lite">🚀 Gemini 3.1 Flash Lite (Thế hệ 3.1, Siêu nhanh)</option>
-
-
-
-                    <option value="gemini-flash-lite-latest">⚡ Gemini Flash Lite Latest (Bản nhẹ mới nhất)</option>
-
-
-
-                    <option value="gemini-3-flash-preview">🧪 Gemini 3 Flash Preview (Thế hệ 3)</option>
-
-
-
-                    <option value="gemini-3.1-pro-preview">💎 Gemini 3.1 Pro Preview (Phân tích nâng cao)</option>
-
-
-
-                    <option value="gemini-pro-latest">💎 Gemini Pro Latest (Bản Pro mới nhất)</option>
-
-
-
+                    <option value="auto">✨ Tự động chọn (Khuyên dùng - Gemini 2.5 Flash)</option>
+                    <option value="gemini-2.5-flash">⚡ Gemini 2.5 Flash (Mới nhất, Siêu nhanh)</option>
+                    <option value="gemini-2.0-flash">🚀 Gemini 2.0 Flash (Ổn định, Chuẩn SEO)</option>
+                    <option value="gemini-1.5-flash">⚡ Gemini 1.5 Flash (Tối ưu Free Tier)</option>
+                    <option value="gemini-2.5-pro">💎 Gemini 2.5 Pro (Phân tích chuyên sâu)</option>
+                    <option value="gemini-1.5-pro">💎 Gemini 1.5 Pro (Bản đầy đủ)</option>
                 </select>
 
 
@@ -7658,18 +7633,13 @@ ${contentForBody.substring(0, 35000)}`;
 
 
         function getEffectiveGeminiModel() {
-            const saved = getItemSafe('gemini_model') || 'gemini-flash-latest';
-            if (!saved || saved === 'auto' || saved.includes('3.1-flash-lite') || saved.includes('3-flash')) {
-                return 'gemini-flash-latest';
+            let saved = getItemSafe('gemini_model') || 'gemini-2.5-flash';
+            if (!saved || saved === 'auto' || saved.includes('lite') || saved.includes('3.') || saved.includes('preview')) {
+                saved = 'gemini-2.5-flash';
+                setItemSafe('gemini_model', saved);
             }
             return saved;
         }
-
-
-
-
-
-
 
         // DỰNG DROP DOWN MODEL ĐỘNG TỪ GOOGLE
 
@@ -15332,423 +15302,125 @@ ${subCardsHtml}
 
 
         const FALLBACK_MODELS = [
-            'gemini-flash-lite-latest',
-            'gemini-2.5-flash-lite',
-            'gemini-flash-latest',
             'gemini-2.5-flash',
-            'gemini-1.5-flash-latest',
+            'gemini-2.0-flash',
             'gemini-1.5-flash',
-            'gemini-pro-latest'
+            'gemini-2.5-pro',
+            'gemini-1.5-pro'
         ];
 
-
-
-        // HELPER: Gọi Gemini API (có auto-retry + fallback model + timeout)
-
-        async function callGemini(apiKey, prompt, modelOverride = null, timeoutMs = 120000) {
-
-
-
-            const modelName = modelOverride || getEffectiveGeminiModel();
-
-
-
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
-
-
-
-            const debugEl = document.getElementById('debug-log');
-
-
-
-            
-
-
-
-            if(modelOverride) {
-
-
-
-                debugEl.innerText = `🔄 Đang thử model dự phòng: ${modelName}...`;
-
-
-
-                debugEl.style.color = '#60a5fa';
-
-
-
+        // HELPER: Gọi Gemini API (có auto-retry + fallback model + timeout 35s)
+        async function callGemini(apiKey, prompt, modelOverride = null, timeoutMs = 35000, tried = []) {
+            let modelName = modelOverride || getEffectiveGeminiModel();
+            if (!modelName || modelName.includes('lite') || modelName.includes('3.')) {
+                modelName = 'gemini-2.5-flash';
             }
-
-
-
+            const currentTried = [...tried, modelName];
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+            const debugEl = document.getElementById('debug-log');
             
-
-
-
-            // Timeout controller để tránh treo vô hạn
-
-
-
+            if(modelOverride) {
+                debugEl.innerText = `🔄 Đang thử model dự phòng: ${modelName}...`;
+                debugEl.style.color = '#60a5fa';
+            }
+            
             const controller = new AbortController();
-
-
-
             const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-
-
-
             
-
-
-
             let res, data;
-
-
-
             try {
-
-
-
                 res = await fetch(url, {
-
-
-
                     method: "POST",
-
-
-
                     headers: { "Content-Type": "application/json" },
-
-
-
                     body: JSON.stringify({
-
-
-
                         contents: [{ parts: [{text: prompt}] }]
-
-
-
                     }),
-
-
-
                     signal: controller.signal
-
-
-
                 });
-
-
-
                 data = await res.json();
-
-
-
             } catch(e) {
                 clearTimeout(timeoutId);
                 if(e.name === 'AbortError') {
-                    const mainModel = getEffectiveGeminiModel();
-                    const triedModels = modelOverride ? [mainModel, modelOverride] : [mainModel];
-                    const nextModel = FALLBACK_MODELS.find(m => !triedModels.includes(m));
+                    const nextModel = FALLBACK_MODELS.find(m => !currentTried.includes(m));
                     if(nextModel) {
-                        debugEl.innerText = `⚠️ Model ${modelName} phản hồi chậm (>${Math.round(timeoutMs/1000)}s). Tự động chuyển sang ${nextModel}...`;
+                        debugEl.innerText = `⚠️ Model ${modelName} phản hồi chậm. Tự động chuyển sang ${nextModel}...`;
                         debugEl.style.color = '#facc15';
                         await new Promise(r => setTimeout(r, 600));
-                        return await callGemini(apiKey, prompt, nextModel, 75000);
+                        return await callGemini(apiKey, prompt, nextModel, 25000, currentTried);
                     }
-                    throw new Error(`Model ${modelName} phản hồi quá lâu (>${Math.round(timeoutMs/1000)}s). Vui lòng đổi sang Model 'Flash Lite' trong phần Cấu hình để phản hồi nhanh nhất.`);
+                    throw new Error(`Kết nối tới AI phản hồi quá lâu. Vui lòng kiểm tra lại mạng hoặc thử lại!`);
                 }
                 throw e;
             } finally {
-
-
-
                 clearTimeout(timeoutId);
-
-
-
             }
-
-
-
             
-
-
-
-            // Xử lý tất cả các lỗi từ Google Gemini (429 Quota, 503 High Demand / Server Busy, 404 Model Not Found, 500)
-
-
-
             if(!res.ok) {
-
-
-
-                const mainModel = getEffectiveGeminiModel();
-
-
-
-                const triedModels = modelOverride ? [mainModel, modelOverride] : [mainModel];
-
-
-
-                const nextModel = FALLBACK_MODELS.find(m => !triedModels.includes(m));
-
-
-
-                
-
-
-
+                const nextModel = FALLBACK_MODELS.find(m => !currentTried.includes(m));
                 if(nextModel) {
-
-
-
-                    debugEl.innerText = `⚠️ Model ${modelName} tạm bận (${res.status}). Tự động chuyển sang ${nextModel}...`;
-
-
-
+                    debugEl.innerText = `⚠️ Model ${modelName} (${res.status}). Đang tự chuyển sang ${nextModel}...`;
                     debugEl.style.color = '#facc15';
-
-
-
-                    await new Promise(r => setTimeout(r, 1000));
-
-
-
-                    
-
-
-
-                    const result = await callGemini(apiKey, prompt, nextModel, timeoutMs);
-
-
-
+                    await new Promise(r => setTimeout(r, 800));
+                    const result = await callGemini(apiKey, prompt, nextModel, timeoutMs, currentTried);
                     debugEl.innerText = `✅ Đã dùng model dự phòng: ${nextModel}`;
-
-
-
                     debugEl.style.color = '#4ade80';
-
-
-
-                    setTimeout(() => { debugEl.innerText = ''; }, 5000);
-
-
-
+                    setTimeout(() => { debugEl.innerText = ''; }, 4000);
                     return result;
-
-
-
                 }
-
-
-
-                
-
-
-
                 throw new Error(data.error?.message || `Lỗi từ máy chủ AI (${res.status})`);
-
-
-
             }
-
-
-
             
-
-
-
             debugEl.innerText = '';
-
-
-
             return data.candidates[0].content.parts[0].text;
-
-
-
         }
-
-
-
-
-
-
 
         // HELPER: Gọi Gemini API VỚI Google Search Grounding (cho tính năng Trending real-time)
-
-
-
-        // Tách riêng khỏi callGemini() để không ảnh hưởng các tính năng khác
-
-
-
-        async function callGeminiWithSearch(apiKey, prompt, timeoutMs = 40000) {
-
-
-
-            const modelName = getEffectiveGeminiModel();
-
-
-
+        async function callGeminiWithSearch(apiKey, prompt, timeoutMs = 25000) {
+            let modelName = getEffectiveGeminiModel();
+            if (!modelName || modelName.includes('lite') || modelName.includes('3.')) {
+                modelName = 'gemini-2.5-flash';
+            }
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
-
-
-
             const debugEl = document.getElementById('debug-log');
-
-
-
             
-
-
-
             const controller = new AbortController();
-
-
-
             const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-
-
-
             
-
-
-
             let res, data;
-
-
-
             try {
-
-
-
                 res = await fetch(url, {
-
-
-
                     method: "POST",
-
-
-
                     headers: { "Content-Type": "application/json" },
-
-
-
                     body: JSON.stringify({
-
-
-
                         contents: [{ parts: [{text: prompt}] }],
-
-
-
-                        tools: [{ google_search: {} }]
-
-
-
+                        tools: [{ googleSearch: {} }]
                     }),
-
-
-
                     signal: controller.signal
-
-
-
                 });
-
-
-
                 data = await res.json();
-
-
-
             } catch(e) {
                 clearTimeout(timeoutId);
-                if(e.name === 'AbortError') {
-                    debugEl.innerText = '⚠️ Tính năng Google Search phản hồi chậm. Đang chuyển sang AI phân tích trực tiếp...';
-                    debugEl.style.color = '#facc15';
-                    setTimeout(() => { debugEl.innerText = ''; }, 5000);
-                    return await callGemini(apiKey, prompt);
-                }
-                throw e;
-            } finally {
-
-
-
-                clearTimeout(timeoutId);
-
-
-
-            }
-
-
-
-            
-
-
-
-            // Nếu Google Search bị giới hạn Quota hoặc không hỗ trợ -> Tự động chuyển sang gọi Gemini tiêu chuẩn (Free Tier)
-
-
-
-            if(!res.ok) {
-
-
-
-                const errMsg = data.error?.message || '';
-
-
-
-                debugEl.innerText = '⚠️ Tính năng Search bị giới hạn Quota Free Tier. Đang dùng AI phân tích trực tiếp...';
-
-
-
+                debugEl.innerText = '⚠️ Tính năng Search phản hồi chậm. Đang dùng AI phân tích trực tiếp...';
                 debugEl.style.color = '#facc15';
-
-
-
-                setTimeout(() => { debugEl.innerText = ''; }, 5000);
-
-
-
+                setTimeout(() => { debugEl.innerText = ''; }, 4000);
                 return await callGemini(apiKey, prompt);
-
-
-
+            } finally {
+                clearTimeout(timeoutId);
             }
-
-
-
             
-
-
-
+            if(!res.ok) {
+                debugEl.innerText = '⚠️ Đang dùng AI phân tích trực tiếp...';
+                debugEl.style.color = '#facc15';
+                setTimeout(() => { debugEl.innerText = ''; }, 4000);
+                return await callGemini(apiKey, prompt);
+            }
+            
             debugEl.innerText = '';
-
-
-
             return data.candidates[0].content.parts[0].text;
-
-
-
         }
 
-
-
-
-
-
-
         // HELPER: Upload file Github REST API (tự động lấy SHA nếu file đã tồn tại)
-
-
-
         
-
-
-
         // Upload file nhị phân (PNG, JPEG base64) lên GitHub
 
 
