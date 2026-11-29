@@ -10608,10 +10608,10 @@ BẮT BUỘC TRẢ VỀ DUY NHẤT 1 CHUỖI JSON HỢP LỆ THEO CẤU TRÚC:
   "slug": "url-slug-khong-dau-ngan-gon",
   "metaDescription": "Mô tả SEO 130-155 ký tự chứa từ khóa chính",
   "keyMetrics": [
-    {"label": "Chỉ số 1 (ví dụ VN-Index)", "val": "1.714 đ"},
-    {"label": "Chỉ số 2 (ví dụ Khối ngoại)", "val": "-727.5 tỷ"},
-    {"label": "Chỉ số 3 (ví dụ Thanh khoản)", "val": "546.2 tỷ"},
-    {"label": "Chỉ số 4 (ví dụ Kịch bản/VN30)", "val": "1.830 đ"}
+    {"label": "VN-Index", "val": "1.714 (QUY TẮC: TUYỆT ĐỐI KHÔNG thêm chữ 'đ'. Nếu tăng điểm/hồi phục hãy ghi số hoặc gắn '+', nếu giảm hãy gắn '-')"},
+    {"label": "Khối ngoại", "val": "+571 tỷ hoặc -727.5 tỷ (bắt buộc có dấu '+' khi mua ròng hoặc '-' khi bán ròng)"},
+    {"label": "Thanh khoản", "val": "11.269 tỷ"},
+    {"label": "VN30", "val": "1.753,53 (TUYỆT ĐỐI KHÔNG thêm chữ 'đ')"}
   ],
   "htmlContent": "Toàn bộ bài viết hoàn chỉnh gồm <p> mở đầu, khối infographic <div class=\"infographic-block\">...</div>, các phần <h2>, <h3>, <p>, <ul>, <li>, bảng dữ liệu <div class=\"article-table-wrap\"><table>...</table></div>, ma trận kịch bản, khối FAQ accordion, trích dẫn nguồn... (LƯU Ý: Escape toàn bộ dấu ngoặc kép trong HTML thành \\\" để không làm vỡ JSON)",
   "imagePrompt": "10 English keywords for specific contextual cover photo matching the exact sector of this article on Unsplash (NO text, NO bitcoin chart)",
@@ -18802,10 +18802,10 @@ NGUYÊN TẮC BẮT BUỘC KHI CHỈNH SỬA:
                 const peMatch = processedBody.match(/P\/E[^0-9]{1,20}(\d+[,.]\d+(\s*–\s*\d+[,.]\d+)?\s*(?:lần|x)?)/i);
                 const pbMatch = processedBody.match(/P\/B[^0-9]{1,20}(\d+[,.]\d+(\s*–\s*\d+[,.]\d+)?\s*(?:lần|x)?)/i);
 
-                if (vniMatch) kpiList.push({ label: 'Chỉ Số VN-Index', val: vniMatch[1] + ' đ' });
+                if (vniMatch) kpiList.push({ label: 'Chỉ Số VN-Index', val: vniMatch[1] });
                 if (knMatch) kpiList.push({ label: 'Khối Ngoại Giao Dịch', val: knMatch[1] });
                 if (tkMatch) kpiList.push({ label: 'Thanh Khoản Thị Trường', val: tkMatch[1] });
-                if (vn30Match) kpiList.push({ label: 'Chỉ Số VN30', val: vn30Match[1] + ' đ' });
+                if (vn30Match) kpiList.push({ label: 'Chỉ Số VN30', val: vn30Match[1] });
                 if (kpiList.length < 2 && peMatch) kpiList.push({ label: 'P/E Định Giá', val: peMatch[1] });
                 if (kpiList.length < 2 && pbMatch) kpiList.push({ label: 'P/B Ngành', val: pbMatch[1] });
             }
@@ -18815,25 +18815,52 @@ NGUYÊN TẮC BẮT BUỘC KHI CHỈNH SỬA:
 
 
                 const cardsHtml = kpiList.slice(0, 4).map(k => {
-                    let numColor = '#fbbf24'; // Mặc định vàng gold cho chỉ số
-                    let borderColor = 'rgba(245, 158, 11, 0.25)';
-                    const valStr = String(k.val || '');
+                    let cleanVal = String(k.val || '').trim();
                     const labelStr = String(k.label || '').toLowerCase();
 
-                    // Nhận diện màu sắc thị trường chuẩn xác: Đỏ giảm/bán, Xanh tăng/mua, Xanh dương thanh khoản
-                    if (valStr.startsWith('-') || /giảm|bán ròng|tiêu cực/i.test(labelStr) || /-\d+/i.test(valStr)) {
-                        numColor = '#ef4444'; // Đỏ nổi bật cho giảm / bán ròng
-                        borderColor = 'rgba(239, 68, 68, 0.35)';
-                    } else if (valStr.startsWith('+') || /tăng|mua ròng|tích cực|vượt|bứt phá/i.test(labelStr) || /\+\d+/i.test(valStr)) {
-                        numColor = '#10b981'; // Xanh lá cho tăng / mua ròng
-                        borderColor = 'rgba(16, 185, 129, 0.35)';
-                    } else if (/thanh khoản|khớp lệnh|giá trị/i.test(labelStr)) {
-                        numColor = '#38bdf8'; // Xanh dương cho thanh khoản
-                        borderColor = 'rgba(56, 189, 248, 0.35)';
+                    // 1. Loại bỏ chữ 'đ', 'đ.', 'd', 'điểm' cho các chỉ số thị trường (ai cũng hiểu là điểm)
+                    if (/vn-?index|vn30|hnx|upcom|chỉ số|s&p/i.test(labelStr) || /^\d{1,2}[,.]\d{3}/.test(cleanVal)) {
+                        cleanVal = cleanVal.replace(/\s*(?:đ\.|đ|d|điểm)$/i, '').trim();
+                    }
+
+                    // 2. Nhận diện màu sắc chuẩn xác: Xanh là Tăng, Đỏ là Giảm, Xanh dương là Thanh khoản
+                    let numColor = '#10b981'; // Mặc định xanh lá
+                    let isDrop = false;
+                    let isGain = false;
+
+                    if (cleanVal.startsWith('-') || /-\d+/i.test(cleanVal)) {
+                        isDrop = true;
+                    } else if (cleanVal.startsWith('+') || /\+\d+/i.test(cleanVal)) {
+                        isGain = true;
+                    }
+
+                    if (!isDrop && !isGain) {
+                        if (/giảm|bán ròng|tiêu cực|thủng|lao dốc|sắc đỏ/i.test(labelStr)) {
+                            isDrop = true;
+                        } else if (/tăng|mua ròng|tích cực|hồi phục|sắc xanh|bứt phá|vượt/i.test(labelStr)) {
+                            isGain = true;
+                        } else if (/vn-?index|vn30|hnx|upcom/i.test(labelStr)) {
+                            // Quét xem bài viết nói về phiên tăng hay giảm
+                            const bodySample = (processedBody || '').substring(0, 3000);
+                            const gainMatches = (bodySample.match(/hồi phục|tăng|sắc xanh|bứt phá|lực cầu bắt đáy/gi) || []).length;
+                            const dropMatches = (bodySample.match(/lao dốc|giảm|sắc đỏ|bán tháo|thủng mốc/gi) || []).length;
+                            if (gainMatches >= dropMatches) isGain = true;
+                            else isDrop = true;
+                        }
+                    }
+
+                    if (isDrop) {
+                        numColor = '#ef4444'; // Đỏ: GIẢM
+                    } else if (isGain || /mua ròng|tích cực|hồi phục/i.test(labelStr)) {
+                        numColor = '#10b981'; // Xanh lá: TĂNG
+                    } else if (/thanh khoản|khớp lệnh|giá trị|khối lượng/i.test(labelStr)) {
+                        numColor = '#38bdf8'; // Xanh dương: THANH KHOẢN
+                    } else {
+                        numColor = '#fbbf24'; // Vàng: THAM CHIẾU / ĐI NGANG
                     }
 
                     const colStyle = `color: ${numColor} !important; font-family: var(--font-mono, monospace);`;
-                    return `        <div class="metric-card" style="background: rgba(15, 23, 42, 0.85); border: 1px solid ${borderColor}; border-radius: 8px; padding: 12px 14px; text-align: center;">\n          <div class="metric-label" style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;">${k.label}</div>\n          <div class="metric-val" style="font-size: 1.15rem; font-weight: 700; ${colStyle} margin-top: 4px; font-variant-numeric: tabular-nums;">${k.val}</div>\n        </div>`;
+                    return `        <div class="metric-card" style="background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 12px 14px; text-align: center;">\n          <div class="metric-label" style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">${k.label}</div>\n          <div class="metric-val" style="font-size: 1.18rem; font-weight: 700; ${colStyle} margin-top: 4px; font-variant-numeric: tabular-nums;">${cleanVal}</div>\n        </div>`;
                 }).join('\n');
 
 
@@ -19603,20 +19630,50 @@ body { background: #0b1120; color: #cbd5e1; font-family: 'Inter', system-ui, san
 .surprise-cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 14px;
-  margin: 20px 0;
+  gap: 16px;
+  margin: 24px 0;
 }
 .surprise-card {
-  background: rgba(15, 23, 42, 0.75);
+  background: rgba(15, 23, 42, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-left: 4px solid #3b82f6;
   border-radius: 10px;
-  padding: 14px 16px;
+  padding: 18px 20px;
   transition: all 0.25s ease;
 }
-.surprise-card.card-bull { border-left-color: #10b981; }
-.surprise-card.card-bear { border-left-color: #ef4444; }
-.surprise-card.card-gold { border-left-color: #fbbf24; }
+.surprise-card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.85);
+  transform: translateY(-2px);
+}
+.surprise-card.card-bull { border-top: 2px solid rgba(16, 185, 129, 0.6); }
+.surprise-card.card-bear { border-top: 2px solid rgba(56, 189, 248, 0.6); }
+.surprise-card.card-gold { border-top: 2px solid rgba(16, 185, 129, 0.6); }
+.card-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+}
+.surprise-card.card-bull .card-value { color: #10b981; }
+.surprise-card.card-bear .card-value { color: #38bdf8; }
+.surprise-card.card-gold .card-value { color: #10b981; }
+.surprise-card p {
+  font-size: 0.875rem !important;
+  color: #94a3b8 !important;
+  line-height: 1.6 !important;
+  margin: 0 !important;
+}
 .sc-head {
   display: flex;
   align-items: center;
@@ -19653,35 +19710,51 @@ body { background: #0b1120; color: #cbd5e1; font-family: 'Inter', system-ui, san
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  margin: 20px 0;
+  margin: 24px 0;
 }
 .scenario-box {
-  background: rgba(15, 23, 42, 0.85);
+  background: rgba(15, 23, 42, 0.65);
   border-radius: 10px;
-  padding: 16px 18px;
+  padding: 20px 22px;
   border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: all 0.25s ease;
 }
-.scenario-box.scenario-base { border-top: 3px solid #10b981; }
-.scenario-box.scenario-cautious { border-top: 3px solid #fbbf24; }
+.scenario-box:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.scenario-box.scenario-base { border-top: 2px solid rgba(16, 185, 129, 0.5); }
+.scenario-box.scenario-cautious { border-top: 2px solid rgba(245, 158, 11, 0.5); }
 .scenario-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 .scenario-name {
-  font-size: 0.95rem;
+  font-size: 0.98rem;
   font-weight: 700;
-  color: #ffffff;
+  color: #f8fafc;
+  line-height: 1.4;
 }
 .scenario-prob {
   font-size: 0.75rem;
   font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 12px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
 }
-.prob-high { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-.prob-med { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
+.prob-high { background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.25); }
+.prob-med { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.25); }
+.scenario-box p {
+  font-size: 0.9rem !important;
+  color: #cbd5e1 !important;
+  line-height: 1.65 !important;
+  margin: 0 !important;
+}
 
 /* Tối ưu Layout & Responsive đặc biệt cho Mobile (<= 768px và <= 991px) */
 .article-layout-grid {
