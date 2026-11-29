@@ -10441,7 +10441,58 @@ main {
             return s;
         }
 
-        async function generateDraft() {
+        async 
+        // HELPER: Bóc tách JSON siêu bền bỉ (Không bao giờ crash vì lời mở đầu, câu giải thích thừa hay unescaped quotes)
+        function safeParseAiJson(raw) {
+            if (!raw) throw new Error("Phản hồi từ AI rỗng");
+            
+            // 1. Tìm block ```json ... ```
+            const codeMatch = raw.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+            let candidate = codeMatch ? codeMatch[1].trim() : raw.trim();
+
+            // 2. Tìm phạm vi JSON từ dấu { đầu tiên đến dấu } cuối cùng (loại bỏ sạch mọi câu chat / Không thể...)
+            const firstBrace = candidate.indexOf('{');
+            const lastBrace = candidate.lastIndexOf('}');
+            if (firstBrace !== -1 && lastBrace > firstBrace) {
+                candidate = candidate.substring(firstBrace, lastBrace + 1).trim();
+            }
+
+            // 3. Thử JSON.parse trực tiếp
+            try {
+                return JSON.parse(candidate);
+            } catch(e) {
+                // Dọn dẹp ký tự điều khiển
+                try {
+                    let cleaned = candidate.replace(/[\x00-\x09\x0B-\x1F\x7F]/g, '');
+                    return JSON.parse(cleaned);
+                } catch(e2) {
+                    // 4. Regex fallback cực mạnh bóc tách các trường chính
+                    const tMatch = candidate.match(/"title"\s*:\s*"([^"]+)"/);
+                    const sMatch = candidate.match(/"slug"\s*:\s*"([^"]+)"/);
+                    const dMatch = candidate.match(/"metaDescription"\s*:\s*"([^"]+)"/);
+                    const iMatch = candidate.match(/"imagePrompt"\s*:\s*"([^"]+)"/);
+                    const hMatch = candidate.match(/"htmlContent"\s*:\s*"([\s\S]*)/);
+                    if (hMatch) {
+                        let html = hMatch[1];
+                        html = html.replace(/"\s*(?:,\s*"[a-zA-Z]+"\s*:|\s*\}\s*$)/g, '');
+                        html = html.replace(/"\s*\}\s*$/g, '');
+                        return {
+                            title: tMatch ? tMatch[1] : 'Bài viết mới',
+                            slug: sMatch ? sMatch[1] : '',
+                            metaDescription: dMatch ? dMatch[1] : '',
+                            htmlContent: html.trim(),
+                            imagePrompt: iMatch ? iMatch[1] : '',
+                            keyMetrics: [],
+                            tags: [],
+                            hashtags: []
+                        };
+                    }
+                    throw new Error("Không thể đọc cấu trúc bài viết từ AI: " + e.message);
+                }
+            }
+        }
+
+        function generateDraft() {
 
 
 
@@ -10507,6 +10558,7 @@ KHÔNG BAO GIỜ dùng 2024 hay 2025.
 CHỦ ĐỀ BÀI VIẾT: "${idea}"
 
 QUY TẮC BẢO LƯU SỐ LIỆU & DỮ LIỆU THỰC TẾ (BẮT BUỘC):
+• QUY TẮC NHẬN ĐỊNH XU HƯỚNG & TRIỂN VỌNG TƯƠNG LAI (BẮT BUỘC): Khi người dùng yêu cầu viết về tuần tới, tháng tới (ví dụ: tuần đầu tháng 12), bạn hãy coi đây là bài viết "DỰ BÁO TRIỂN VỌNG & KỊCH BẢN XU HƯỚNG". Căn cứ dữ liệu thị trường phiên gần nhất (${today}) để phân tích xu hướng tuần tới. TUYỆT ĐỐI KHÔNG TỪ CHỐI, KHÔNG ĐƯỢC NÓI "Không thể...", KHÔNG VIẾT BẤT KỲ CÂU GIẢI THÍCH NÀO BÊN NGOÀI JSON! BẮT BUỘC CHỈ TRẢ VỀ ĐÚNG 1 KHỐI JSON DUY NHẤT BẮT ĐẦU BẰNG { VÀ KẾT THÚC BẰNG }.
 • NGUYÊN TẮC BẢO LƯU SỐ LIỆU TỐI THƯỢNG: Nếu tác giả cung cấp số liệu định lượng (điểm số VN-Index, thị giá cổ phiếu, thanh khoản, khối ngoại, % tăng giảm...) trong phần Ý TƯỞNG / CHỦ ĐỀ, BẮT BUỘC BẢO LƯU NGUYÊN VẸN 100% CÁC CON SỐ ĐÓ! TUYỆT ĐỐI KHÔNG TỰ Ý BỊA ĐẶT, THAY ĐỔI HOẶC SỬA SỐ LIỆU CỦA TÁC GIẢ!
 • Chỉ khi tác giả KHÔNG cung cấp số liệu cụ thể: Mới sử dụng Google Search để lấy số liệu thực tế tính đến NGÀY HÔM NAY ${today}. Mọi con số PHẢI phản ánh đúng thực tế hiện tại năm ${currentYear}.
 
@@ -10568,35 +10620,8 @@ Viết xuất sắc nhất có thể. Khởi chạy với Từ khóa chính: ${t
 
 
 
-                // Parse JSON from Gemini (clean up control chars + markdown)
-
-
-
-                let cleanedText = responseText.replace(/```json/g, '').replace(/```/g, '').trim();
-
-
-
-                // Xóa ký tự điều khiển (newline, tab) BÊN TRONG chuỗi JSON để tránh lỗi parse
-
-
-
-                cleanedText = cleanedText.replace(/[\x00-\x1F\x7F]/g, (ch) => {
-
-
-
-                    if(ch === '\n' || ch === '\r' || ch === '\t') return ' ';
-
-
-
-                    return '';
-
-
-
-                });
-
-
-
-                let data = JSON.parse(cleanedText);
+                // Bóc tách JSON siêu bền bỉ qua safeParseAiJson (chống vỡ cú pháp do lời mở đầu 'Không thể...' hoặc unescaped quotes)
+                let data = safeParseAiJson(responseText);
 
                 // =========================================================================
                 // BƯỚC 2/2: DOUBLE-CHECK & DATA AUDITOR GROUNDING (KIỂM ĐỊNH SỐ LIỆU ĐỘC LẬP)
