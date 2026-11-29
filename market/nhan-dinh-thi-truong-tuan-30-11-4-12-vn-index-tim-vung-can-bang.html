@@ -634,20 +634,50 @@ body { background: #0b1120; color: #cbd5e1; font-family: 'Inter', system-ui, san
 .surprise-cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 14px;
-  margin: 20px 0;
+  gap: 16px;
+  margin: 24px 0;
 }
 .surprise-card {
-  background: rgba(15, 23, 42, 0.75);
+  background: rgba(15, 23, 42, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-left: 4px solid #3b82f6;
   border-radius: 10px;
-  padding: 14px 16px;
+  padding: 18px 20px;
   transition: all 0.25s ease;
 }
-.surprise-card.card-bull { border-left-color: #10b981; }
-.surprise-card.card-bear { border-left-color: #ef4444; }
-.surprise-card.card-gold { border-left-color: #fbbf24; }
+.surprise-card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.85);
+  transform: translateY(-2px);
+}
+.surprise-card.card-bull { border-top: 2px solid rgba(16, 185, 129, 0.6); }
+.surprise-card.card-bear { border-top: 2px solid rgba(56, 189, 248, 0.6); }
+.surprise-card.card-gold { border-top: 2px solid rgba(16, 185, 129, 0.6); }
+.card-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+}
+.surprise-card.card-bull .card-value { color: #10b981; }
+.surprise-card.card-bear .card-value { color: #38bdf8; }
+.surprise-card.card-gold .card-value { color: #10b981; }
+.surprise-card p {
+  font-size: 0.875rem !important;
+  color: #94a3b8 !important;
+  line-height: 1.6 !important;
+  margin: 0 !important;
+}
 .sc-head {
   display: flex;
   align-items: center;
@@ -684,35 +714,51 @@ body { background: #0b1120; color: #cbd5e1; font-family: 'Inter', system-ui, san
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  margin: 20px 0;
+  margin: 24px 0;
 }
 .scenario-box {
-  background: rgba(15, 23, 42, 0.85);
+  background: rgba(15, 23, 42, 0.65);
   border-radius: 10px;
-  padding: 16px 18px;
+  padding: 20px 22px;
   border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: all 0.25s ease;
 }
-.scenario-box.scenario-base { border-top: 3px solid #10b981; }
-.scenario-box.scenario-cautious { border-top: 3px solid #fbbf24; }
+.scenario-box:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.scenario-box.scenario-base { border-top: 2px solid rgba(16, 185, 129, 0.5); }
+.scenario-box.scenario-cautious { border-top: 2px solid rgba(245, 158, 11, 0.5); }
 .scenario-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 .scenario-name {
-  font-size: 0.95rem;
+  font-size: 0.98rem;
   font-weight: 700;
-  color: #ffffff;
+  color: #f8fafc;
+  line-height: 1.4;
 }
 .scenario-prob {
   font-size: 0.75rem;
   font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 12px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
 }
-.prob-high { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-.prob-med { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
+.prob-high { background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.25); }
+.prob-med { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.25); }
+.scenario-box p {
+  font-size: 0.9rem !important;
+  color: #cbd5e1 !important;
+  line-height: 1.65 !important;
+  margin: 0 !important;
+}
 
 /* Tối ưu Layout & Responsive đặc biệt cho Mobile (<= 768px và <= 991px) */
 .article-layout-grid {
@@ -1188,21 +1234,21 @@ td { padding: 14px 18px !important; border-bottom: 1px solid rgba(255,255,255,0.
           <li style="margin-bottom: 8px;"><strong>Thông điệp trọng tâm:</strong> Nhận định thị trường tuần 30/11-4/12/2026: VN-Index hồi phục về 1.653,90 điểm tìm vùng cân bằng mới sau cú sốc thuế quan. Cập nhật chiến lược quản trị rủi ro.</li>
         </ul>
       <div class="gseo-metrics-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; width: 100%;">
-        <div class="metric-card" style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 8px; padding: 12px 14px; text-align: center;">
-          <div class="metric-label" style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;">VN-Index</div>
-          <div class="metric-val" style="font-size: 1.15rem; font-weight: 700; color: #fbbf24 !important; font-family: var(--font-mono, monospace); margin-top: 4px; font-variant-numeric: tabular-nums;">1.653,90 đ</div>
+        <div class="metric-card" style="background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 12px 14px; text-align: center;">
+          <div class="metric-label" style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">VN-Index</div>
+          <div class="metric-val" style="font-size: 1.18rem; font-weight: 700; color: #10b981 !important; font-family: var(--font-mono, monospace); margin-top: 4px; font-variant-numeric: tabular-nums;">1.653,90</div>
         </div>
-        <div class="metric-card" style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 8px; padding: 12px 14px; text-align: center;">
-          <div class="metric-label" style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;">Khối ngoại</div>
-          <div class="metric-val" style="font-size: 1.15rem; font-weight: 700; color: #10b981 !important; font-family: var(--font-mono, monospace); margin-top: 4px; font-variant-numeric: tabular-nums;">+571 tỷ</div>
+        <div class="metric-card" style="background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 12px 14px; text-align: center;">
+          <div class="metric-label" style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">Khối ngoại</div>
+          <div class="metric-val" style="font-size: 1.18rem; font-weight: 700; color: #10b981 !important; font-family: var(--font-mono, monospace); margin-top: 4px; font-variant-numeric: tabular-nums;">+571 tỷ</div>
         </div>
-        <div class="metric-card" style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 8px; padding: 12px 14px; text-align: center;">
-          <div class="metric-label" style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;">Thanh khoản HOSE</div>
-          <div class="metric-val" style="font-size: 1.15rem; font-weight: 700; color: #38bdf8 !important; font-family: var(--font-mono, monospace); margin-top: 4px; font-variant-numeric: tabular-nums;">11.269 tỷ</div>
+        <div class="metric-card" style="background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 12px 14px; text-align: center;">
+          <div class="metric-label" style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">Thanh khoản HOSE</div>
+          <div class="metric-val" style="font-size: 1.18rem; font-weight: 700; color: #38bdf8 !important; font-family: var(--font-mono, monospace); margin-top: 4px; font-variant-numeric: tabular-nums;">11.269 tỷ</div>
         </div>
-        <div class="metric-card" style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 8px; padding: 12px 14px; text-align: center;">
-          <div class="metric-label" style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;">VN30</div>
-          <div class="metric-val" style="font-size: 1.15rem; font-weight: 700; color: #fbbf24 !important; font-family: var(--font-mono, monospace); margin-top: 4px; font-variant-numeric: tabular-nums;">1.753,53 đ</div>
+        <div class="metric-card" style="background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 12px 14px; text-align: center;">
+          <div class="metric-label" style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">VN30</div>
+          <div class="metric-val" style="font-size: 1.18rem; font-weight: 700; color: #10b981 !important; font-family: var(--font-mono, monospace); margin-top: 4px; font-variant-numeric: tabular-nums;">1.753,53</div>
         </div>
       </div>
       </div>
@@ -1243,7 +1289,7 @@ td { padding: 14px 18px !important; border-bottom: 1px solid rgba(255,255,255,0.
 
 
       </div>
-      <p>Bước sang tuần giao dịch từ 30/11 đến 04/12/2026, thị trường chứng khoán Việt Nam đang trải qua giai đoạn thử thách tâm lý diện rộng sau cú sốc thông tin liên quan đến các chính sách thuế quan thương mại quốc tế mới. Sau phiên giảm sâu gần 58 điểm về vùng 1.629,68 điểm giữa tuần trước, nhịp hồi phục kỹ thuật hơn 24 điểm trong phiên cuối tuần (27/11) đã đưa chỉ số trở lại mức 1.653,90 điểm, đặt ra bài toán định hình lại xu hướng và tìm điểm cân bằng mới cho danh mục đầu tư.</p><div class="infographic-block"><div class="surprise-cards-grid"><div class="surprise-card card-bear"><div class="card-title">Thanh khoản thận trọng</div><div class="card-value">11.269 tỷ</div><p>Giá trị giao dịch trên HOSE phiên cuối tuần sụt giảm gần 30%, phản ánh dòng tiền lớn vẫn dè dặt sau nhịp bán tháo.</p></div><div class="surprise-card card-bull"><div class="card-title">Điểm tựa hồi phục</div><div class="card-value">1.653,90 đ</div><p>VN-Index tăng 24,22 điểm (+1,49%) phiên 27/11 khi lực cầu bắt đáy xuất hiện và áp lực cung tạm thời tiết giảm.</p></div><div class="surprise-card card-gold"><div class="card-title">Khối ngoại đảo chiều</div><div class="card-value">+571 tỷ</div><p>Khối ngoại quay lại mua ròng trên HOSE phiên 27/11 (tâm điểm <a href="/co-phieu/fpt.html" class="ticker-badge" title="Định giá & Dữ liệu FPT"><i class="fa-solid fa-chart-line"></i> FPT</a>, <a href="/co-phieu/mbb.html" class="ticker-badge" title="Định giá & Dữ liệu MBB"><i class="fa-solid fa-chart-line"></i> MBB</a>, <a href="/co-phieu/hpg.html" class="ticker-badge" title="Định giá & Dữ liệu HPG"><i class="fa-solid fa-chart-line"></i> HPG</a>), ngắt chuỗi 7 phiên xả ròng liên tiếp.</p></div></div></div><h2 id="heading-0">1. Bối cảnh vĩ mô và áp lực từ cú sốc thuế quan</h2><p>Thị trường tuần qua (23/11 – 27/11) ghi nhận sự biến động mạnh mẽ dưới tác động của lo ngại thuế quan toàn cầu, khiến VN-Index tính chung cả tuần giảm 34,89 điểm (-2,07%) với tổng giá trị giao dịch trên HOSE đạt 56.094,9 tỷ đồng. Cùng chiều, chỉ số VN30 kết tuần tại 1.753,53 điểm (+1,43% phiên cuối tuần nhưng giảm 1,96% cả tuần), HNX-Index đóng cửa ở mức 228,11 điểm (+0,68%) và UPCoM-Index dừng tại 118,22 điểm (-0,19%). Theo ghi nhận từ dữ liệu thị trường và <a href="https://ssc.gov.vn" target="_blank" rel="nofollow">UBCKNN</a>, tâm lý nhà đầu tư cá nhân có phần suy yếu khi các chỉ báo kỹ thuật như RSI rơi vào vùng quá bán. Tuy nhiên, việc thông tin đàm phán thương mại phát đi tín hiệu ổn định hơn đã giúp VN-Index lấy lại mốc 1.653,90 điểm, mở ra cơ hội sàng lọc những doanh nghiệp có nền tảng tài chính vững chắc, ít chịu tác động trực tiếp bởi chu kỳ thương mại quốc tế.</p><h2 id="heading-1">2. Dòng tiền phân hóa và chiến lược chọn lọc nhóm ngành trọng tâm</h2><p>Trong bối cảnh thanh khoản còn ở vùng trũng, dòng tiền thông minh không lan tỏa đồng đều mà có sự phân hóa sâu sắc. Phiên hồi phục ngày 27/11 ghi nhận sự bứt phá mạnh mẽ của nhóm dầu khí – năng lượng (<a href="/co-phieu/bsr.html" class="ticker-badge" title="Định giá & Dữ liệu BSR"><i class="fa-solid fa-chart-line"></i> BSR</a>, PVD tăng kịch trần, <a href="/co-phieu/gas.html" class="ticker-badge" title="Định giá & Dữ liệu GAS"><i class="fa-solid fa-chart-line"></i> GAS</a> +6,62%) cùng sự khởi sắc của nhóm công nghệ và ngân hàng. Nhà đầu tư cần đặc biệt quan tâm đến diễn biến giao dịch tại các mã trụ cột:</p><ul><li>Cổ phiếu <a href="/co-phieu/vcb.html" class="ticker-badge" title="Định giá & Dữ liệu VCB"><i class="fa-solid fa-chart-line"></i> VCB</a> cùng nhóm ngân hàng (<a href="/co-phieu/mbb.html" class="ticker-badge" title="Định giá & Dữ liệu MBB"><i class="fa-solid fa-chart-line"></i> MBB</a> +2,82%, <a href="/co-phieu/tcb.html" class="ticker-badge" title="Định giá & Dữ liệu TCB"><i class="fa-solid fa-chart-line"></i> TCB</a> +2,54%, <a href="/co-phieu/vpb.html" class="ticker-badge" title="Định giá & Dữ liệu VPB"><i class="fa-solid fa-chart-line"></i> VPB</a> +1,8%, <a href="/co-phieu/lpb.html" class="ticker-badge" title="Định giá & Dữ liệu LPB"><i class="fa-solid fa-chart-line"></i> LPB</a> +4,8%) đồng loạt hồi phục, giữ vai trò neo giữ nhịp độ chung của thị trường.</li><li>Cổ phiếu <a href="/co-phieu/fpt.html" class="ticker-badge" title="Định giá & Dữ liệu FPT"><i class="fa-solid fa-chart-line"></i> FPT</a> tăng 2,53% và dẫn đầu danh mục được khối ngoại gom ròng mạnh nhất phiên cuối tuần với giá trị 181,9 tỷ đồng.</li><li>Cổ phiếu <a href="/co-phieu/hpg.html" class="ticker-badge" title="Định giá & Dữ liệu HPG"><i class="fa-solid fa-chart-line"></i> HPG</a> tăng 1,53%, thu hút lực cầu tích lũy từ cả khối nội lẫn khối ngoại tại vùng chiết khấu hấp dẫn.</li></ul><p>Bên cạnh đó, cổ phiếu <strong><a href="/co-phieu/vic.html" class="ticker-badge" title="Định giá & Dữ liệu VIC"><i class="fa-solid fa-chart-line"></i> VIC</a></strong> (+2,17%) đóng vai trò đầu tàu khi đóng góp hơn 8 điểm cho VN-Index, cùng với <strong><a href="/co-phieu/mwg.html" class="ticker-badge" title="Định giá & Dữ liệu MWG"><i class="fa-solid fa-chart-line"></i> MWG</a></strong> (+2,69%) và <strong><a href="/co-phieu/gvr.html" class="ticker-badge" title="Định giá & Dữ liệu GVR"><i class="fa-solid fa-chart-line"></i> GVR</a></strong> (+4,5%) ghi nhận nỗ lực nâng đỡ chỉ số, trong khi <strong><a href="/co-phieu/vhm.html" class="ticker-badge" title="Định giá & Dữ liệu VHM"><i class="fa-solid fa-chart-line"></i> VHM</a></strong> dừng quanh mốc tham chiếu sau nhịp rung lắc mạnh.</p><h2 id="heading-2">3. Phân tích định giá và kịch bản hành động tuần 30/11-4/12</h2><p>Xét về phương diện kỹ thuật và định giá, VN-Index dù hồi phục nhưng vẫn đang vận động dưới các đường trung bình động MA20 (1.711,91 điểm) và MA50 (1.736,77 điểm). Rủi ro ngắn hạn vẫn hiện hữu đòi hỏi chiến lược quản trị danh mục linh hoạt. Chi tiết chiến lược được khái quát qua ma trận dự báo:</p><div class="scenario-grid"><div class="scenario-box scenario-base"><div class="scenario-header"><span class="scenario-name">Kịch bản Cơ sở (Xác suất 65%)</span><span class="scenario-prob prob-high">Tích cực</span></div><p>Thị trường dao động giằng co tích lũy để thiết lập vùng cân bằng mới quanh khu vực 1.640-1.660 điểm, hướng tới kiểm định kháng cự 1.675 điểm. Lực cầu bắt đáy duy trì ổn định và đà mua ròng của khối ngoại tiếp diễn giúp các nhóm ngành cơ bản phân hóa tăng điểm trở lại.</p></div><div class="scenario-box scenario-cautious"><div class="scenario-header"><span class="scenario-name">Kịch bản Thận trọng (Xác suất 35%)</span><span class="scenario-prob prob-med">Phòng thủ</span></div><p>Dòng tiền tiếp tục suy yếu khiến nhịp hồi phục thiếu bền vững, đẩy VN-Index lùi về kiểm định lại vùng đáy cũ quanh 1.615-1.630 điểm. Nhà đầu tư cần ưu tiên quản trị rủi ro và duy trì tỷ trọng tiền mặt ở mức cao trên 60%.</p></div></div><p>Để tối ưu hóa hiệu suất đầu tư trong giai đoạn nhạy cảm này, nhà đầu tư có thể tham khảo thêm các góc nhìn chiến lược chuyên sâu tại chuyên mục <a href="/market/">phân tích thị trường chứng khoán</a> hàng ngày.</p><div class="faq-wrap" id="faq"><h2 id="heading-3" style="color: #ffffff; font-size: 1.45rem; margin-bottom: 20px;">4. Câu hỏi thường gặp (FAQ)</h2><div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span>1. Vùng 1.640-1.653 điểm có phải là hỗ trợ vững chắc cho VN-Index trong tuần tới không?</span><i class="fa-solid fa-chevron-down"></i></div><div class="faq-answer"><p>Mốc 1.653,90 điểm đánh dấu nhịp phục hồi tâm lý quan trọng sau khi chỉ số chạm đáy ngắn hạn 1.622-1.629 điểm. Tuy nhiên, do thanh khoản phiên 27/11 mới đạt 11.269 tỷ đồng (thấp hơn trung bình 20 phiên), thị trường cần thêm thời gian giằng co quanh vùng 1.640-1.660 điểm để xác nhận vùng cân bằng bền vững.</p></div></div><div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span>2. Nhà đầu tư có nên sử dụng đòn bẩy tài chính (margin) ở thời điểm hiện tại?</span><i class="fa-solid fa-chevron-down"></i></div><div class="faq-answer"><p>Trong bối cảnh VN-Index vẫn nằm dưới đường MA20 và MA50 sau cú sốc thuế quan, việc sử dụng margin cao tiềm ẩn rủi ro lớn. Khuyến nghị nhà đầu tư ưu tiên sử dụng vốn tự có, giữ tỷ trọng tiền mặt an toàn và chỉ giải ngân thăm dò tại các cổ phiếu giữ vững nền hỗ trợ.</p></div></div><div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span>3. Nhóm ngành nào ít chịu ảnh hưởng nhất bởi cú sốc thuế quan thương mại?</span><i class="fa-solid fa-chevron-down"></i></div><div class="faq-answer"><p>Các nhóm ngành có thị trường tiêu thụ nội địa chiếm tỷ trọng lớn hoặc hưởng lợi từ giá hàng hóa như năng lượng - dầu khí, ngân hàng, bán lẻ, công nghệ thông tin và tiện ích công cộng thường có sức chống chịu tốt hơn so với nhóm xuất khẩu trực tiếp (như dệt may, thủy sản) trước các biến động chính sách thuế quan quốc tế.</p></div></div></div>
+      <p>Bước sang tuần giao dịch từ 30/11 đến 04/12/2026, thị trường chứng khoán Việt Nam đang trải qua giai đoạn thử thách tâm lý diện rộng sau cú sốc thông tin liên quan đến các chính sách thuế quan thương mại quốc tế mới. Sau phiên giảm sâu gần 58 điểm về vùng 1.629,68 điểm giữa tuần trước, nhịp hồi phục kỹ thuật hơn 24 điểm trong phiên cuối tuần (27/11) đã đưa chỉ số trở lại mức 1.653,90 điểm, đặt ra bài toán định hình lại xu hướng và tìm điểm cân bằng mới cho danh mục đầu tư.</p><div class="infographic-block"><div class="surprise-cards-grid"><div class="surprise-card card-bear"><div class="card-title">Thanh khoản thận trọng</div><div class="card-value">11.269 tỷ</div><p>Giá trị giao dịch trên HOSE phiên cuối tuần sụt giảm gần 30%, phản ánh dòng tiền lớn vẫn dè dặt sau nhịp bán tháo.</p></div><div class="surprise-card card-bull"><div class="card-title">Điểm tựa hồi phục</div><div class="card-value">1.653,90</div><p>VN-Index tăng 24,22 điểm (+1,49%) phiên 27/11 khi lực cầu bắt đáy xuất hiện và áp lực cung tạm thời tiết giảm.</p></div><div class="surprise-card card-gold"><div class="card-title">Khối ngoại đảo chiều</div><div class="card-value">+571 tỷ</div><p>Khối ngoại quay lại mua ròng trên HOSE phiên 27/11 (tâm điểm <a href="/co-phieu/fpt.html" class="ticker-badge" title="Định giá & Dữ liệu FPT"><i class="fa-solid fa-chart-line"></i> FPT</a>, <a href="/co-phieu/mbb.html" class="ticker-badge" title="Định giá & Dữ liệu MBB"><i class="fa-solid fa-chart-line"></i> MBB</a>, <a href="/co-phieu/hpg.html" class="ticker-badge" title="Định giá & Dữ liệu HPG"><i class="fa-solid fa-chart-line"></i> HPG</a>), ngắt chuỗi 7 phiên xả ròng liên tiếp.</p></div></div></div><h2 id="heading-0">1. Bối cảnh vĩ mô và áp lực từ cú sốc thuế quan</h2><p>Thị trường tuần qua (23/11 – 27/11) ghi nhận sự biến động mạnh mẽ dưới tác động của lo ngại thuế quan toàn cầu, khiến VN-Index tính chung cả tuần giảm 34,89 điểm (-2,07%) với tổng giá trị giao dịch trên HOSE đạt 56.094,9 tỷ đồng. Cùng chiều, chỉ số VN30 kết tuần tại 1.753,53 điểm (+1,43% phiên cuối tuần nhưng giảm 1,96% cả tuần), HNX-Index đóng cửa ở mức 228,11 điểm (+0,68%) và UPCoM-Index dừng tại 118,22 điểm (-0,19%). Theo ghi nhận từ dữ liệu thị trường và <a href="https://ssc.gov.vn" target="_blank" rel="nofollow">UBCKNN</a>, tâm lý nhà đầu tư cá nhân có phần suy yếu khi các chỉ báo kỹ thuật như RSI rơi vào vùng quá bán. Tuy nhiên, việc thông tin đàm phán thương mại phát đi tín hiệu ổn định hơn đã giúp VN-Index lấy lại mốc 1.653,90 điểm, mở ra cơ hội sàng lọc những doanh nghiệp có nền tảng tài chính vững chắc, ít chịu tác động trực tiếp bởi chu kỳ thương mại quốc tế.</p><h2 id="heading-1">2. Dòng tiền phân hóa và chiến lược chọn lọc nhóm ngành trọng tâm</h2><p>Trong bối cảnh thanh khoản còn ở vùng trũng, dòng tiền thông minh không lan tỏa đồng đều mà có sự phân hóa sâu sắc. Phiên hồi phục ngày 27/11 ghi nhận sự bứt phá mạnh mẽ của nhóm dầu khí – năng lượng (<a href="/co-phieu/bsr.html" class="ticker-badge" title="Định giá & Dữ liệu BSR"><i class="fa-solid fa-chart-line"></i> BSR</a>, PVD tăng kịch trần, <a href="/co-phieu/gas.html" class="ticker-badge" title="Định giá & Dữ liệu GAS"><i class="fa-solid fa-chart-line"></i> GAS</a> +6,62%) cùng sự khởi sắc của nhóm công nghệ và ngân hàng. Nhà đầu tư cần đặc biệt quan tâm đến diễn biến giao dịch tại các mã trụ cột:</p><ul><li>Cổ phiếu <a href="/co-phieu/vcb.html" class="ticker-badge" title="Định giá & Dữ liệu VCB"><i class="fa-solid fa-chart-line"></i> VCB</a> cùng nhóm ngân hàng (<a href="/co-phieu/mbb.html" class="ticker-badge" title="Định giá & Dữ liệu MBB"><i class="fa-solid fa-chart-line"></i> MBB</a> +2,82%, <a href="/co-phieu/tcb.html" class="ticker-badge" title="Định giá & Dữ liệu TCB"><i class="fa-solid fa-chart-line"></i> TCB</a> +2,54%, <a href="/co-phieu/vpb.html" class="ticker-badge" title="Định giá & Dữ liệu VPB"><i class="fa-solid fa-chart-line"></i> VPB</a> +1,8%, <a href="/co-phieu/lpb.html" class="ticker-badge" title="Định giá & Dữ liệu LPB"><i class="fa-solid fa-chart-line"></i> LPB</a> +4,8%) đồng loạt hồi phục, giữ vai trò neo giữ nhịp độ chung của thị trường.</li><li>Cổ phiếu <a href="/co-phieu/fpt.html" class="ticker-badge" title="Định giá & Dữ liệu FPT"><i class="fa-solid fa-chart-line"></i> FPT</a> tăng 2,53% và dẫn đầu danh mục được khối ngoại gom ròng mạnh nhất phiên cuối tuần với giá trị 181,9 tỷ đồng.</li><li>Cổ phiếu <a href="/co-phieu/hpg.html" class="ticker-badge" title="Định giá & Dữ liệu HPG"><i class="fa-solid fa-chart-line"></i> HPG</a> tăng 1,53%, thu hút lực cầu tích lũy từ cả khối nội lẫn khối ngoại tại vùng chiết khấu hấp dẫn.</li></ul><p>Bên cạnh đó, cổ phiếu <strong><a href="/co-phieu/vic.html" class="ticker-badge" title="Định giá & Dữ liệu VIC"><i class="fa-solid fa-chart-line"></i> VIC</a></strong> (+2,17%) đóng vai trò đầu tàu khi đóng góp hơn 8 điểm cho VN-Index, cùng với <strong><a href="/co-phieu/mwg.html" class="ticker-badge" title="Định giá & Dữ liệu MWG"><i class="fa-solid fa-chart-line"></i> MWG</a></strong> (+2,69%) và <strong><a href="/co-phieu/gvr.html" class="ticker-badge" title="Định giá & Dữ liệu GVR"><i class="fa-solid fa-chart-line"></i> GVR</a></strong> (+4,5%) ghi nhận nỗ lực nâng đỡ chỉ số, trong khi <strong><a href="/co-phieu/vhm.html" class="ticker-badge" title="Định giá & Dữ liệu VHM"><i class="fa-solid fa-chart-line"></i> VHM</a></strong> dừng quanh mốc tham chiếu sau nhịp rung lắc mạnh.</p><h2 id="heading-2">3. Phân tích định giá và kịch bản hành động tuần 30/11-4/12</h2><p>Xét về phương diện kỹ thuật và định giá, VN-Index dù hồi phục nhưng vẫn đang vận động dưới các đường trung bình động MA20 (1.711,91 điểm) và MA50 (1.736,77 điểm). Rủi ro ngắn hạn vẫn hiện hữu đòi hỏi chiến lược quản trị danh mục linh hoạt. Chi tiết chiến lược được khái quát qua ma trận dự báo:</p><div class="scenario-grid"><div class="scenario-box scenario-base"><div class="scenario-header"><span class="scenario-name">Kịch bản Cơ sở (Xác suất 65%)</span><span class="scenario-prob prob-high">Tích cực</span></div><p>Thị trường dao động giằng co tích lũy để thiết lập vùng cân bằng mới quanh khu vực 1.640-1.660 điểm, hướng tới kiểm định kháng cự 1.675 điểm. Lực cầu bắt đáy duy trì ổn định và đà mua ròng của khối ngoại tiếp diễn giúp các nhóm ngành cơ bản phân hóa tăng điểm trở lại.</p></div><div class="scenario-box scenario-cautious"><div class="scenario-header"><span class="scenario-name">Kịch bản Thận trọng (Xác suất 35%)</span><span class="scenario-prob prob-med">Phòng thủ</span></div><p>Dòng tiền tiếp tục suy yếu khiến nhịp hồi phục thiếu bền vững, đẩy VN-Index lùi về kiểm định lại vùng đáy cũ quanh 1.615-1.630 điểm. Nhà đầu tư cần ưu tiên quản trị rủi ro và duy trì tỷ trọng tiền mặt ở mức cao trên 60%.</p></div></div><p>Để tối ưu hóa hiệu suất đầu tư trong giai đoạn nhạy cảm này, nhà đầu tư có thể tham khảo thêm các góc nhìn chiến lược chuyên sâu tại chuyên mục <a href="/market/">phân tích thị trường chứng khoán</a> hàng ngày.</p><div class="faq-wrap" id="faq"><h2 id="heading-3" style="color: #ffffff; font-size: 1.45rem; margin-bottom: 20px;">4. Câu hỏi thường gặp (FAQ)</h2><div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span>1. Vùng 1.640-1.653 điểm có phải là hỗ trợ vững chắc cho VN-Index trong tuần tới không?</span><i class="fa-solid fa-chevron-down"></i></div><div class="faq-answer"><p>Mốc 1.653,90 điểm đánh dấu nhịp phục hồi tâm lý quan trọng sau khi chỉ số chạm đáy ngắn hạn 1.622-1.629 điểm. Tuy nhiên, do thanh khoản phiên 27/11 mới đạt 11.269 tỷ đồng (thấp hơn trung bình 20 phiên), thị trường cần thêm thời gian giằng co quanh vùng 1.640-1.660 điểm để xác nhận vùng cân bằng bền vững.</p></div></div><div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span>2. Nhà đầu tư có nên sử dụng đòn bẩy tài chính (margin) ở thời điểm hiện tại?</span><i class="fa-solid fa-chevron-down"></i></div><div class="faq-answer"><p>Trong bối cảnh VN-Index vẫn nằm dưới đường MA20 và MA50 sau cú sốc thuế quan, việc sử dụng margin cao tiềm ẩn rủi ro lớn. Khuyến nghị nhà đầu tư ưu tiên sử dụng vốn tự có, giữ tỷ trọng tiền mặt an toàn và chỉ giải ngân thăm dò tại các cổ phiếu giữ vững nền hỗ trợ.</p></div></div><div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span>3. Nhóm ngành nào ít chịu ảnh hưởng nhất bởi cú sốc thuế quan thương mại?</span><i class="fa-solid fa-chevron-down"></i></div><div class="faq-answer"><p>Các nhóm ngành có thị trường tiêu thụ nội địa chiếm tỷ trọng lớn hoặc hưởng lợi từ giá hàng hóa như năng lượng - dầu khí, ngân hàng, bán lẻ, công nghệ thông tin và tiện ích công cộng thường có sức chống chịu tốt hơn so với nhóm xuất khẩu trực tiếp (như dệt may, thủy sản) trước các biến động chính sách thuế quan quốc tế.</p></div></div></div>
 
 
 
