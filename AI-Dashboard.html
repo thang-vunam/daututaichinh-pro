@@ -7632,410 +7632,129 @@ ${contentForBody.substring(0, 35000)}`;
 
 
 
-        function getEffectiveGeminiModel() {
-            let saved = getItemSafe('gemini_model') || 'gemini-2.5-flash';
-            if (!saved || saved === 'auto' || saved.includes('lite') || saved.includes('3.') || saved.includes('preview')) {
-                saved = 'gemini-2.5-flash';
-                setItemSafe('gemini_model', saved);
+        // ==========================================
+        // THUẬT TOÁN TỰ ĐỘNG KHÁM PHÁ & XẾP HẠNG MODEL GOOGLE (AUTO-UPDATE & FUTURE-PROOF)
+        // ==========================================
+        function parseModelScore(m) {
+            let typeScore = m.includes('flash') ? 100 : (m.includes('pro') ? 50 : 10);
+            const match = m.match(/gemini-(\d+(?:\.\d+)?)/);
+            let version = match ? parseFloat(match[1]) : 1.0;
+            let stability = (m.includes('preview') || m.includes('exp')) ? -0.1 : 0.0;
+            return (version * 1000) + typeScore + stability;
+        }
+
+        async function fetchLiveGeminiModels(apiKey, forceRefresh = false) {
+            if (!apiKey) return [];
+            if (!forceRefresh) {
+                try {
+                    const cached = sessionStorage.getItem('gemini_live_models_cache');
+                    if (cached) {
+                        const parsed = JSON.parse(cached);
+                        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                    }
+                } catch(e) {}
+            }
+
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+                if (!res.ok) return [];
+                const data = await res.json();
+                const models = data.models || [];
+                
+                const excludeKeywords = ['embed', 'imagen', 'tts', 'audio', 'realtime', 'aqa', 'bison', 'learnlm'];
+                
+                const validModels = models.filter(m => {
+                    if (!m.supportedGenerationMethods || !m.supportedGenerationMethods.includes('generateContent')) return false;
+                    const name = m.name.replace('models/', '').toLowerCase();
+                    return !excludeKeywords.some(kw => name.includes(kw));
+                }).map(m => m.name.replace('models/', ''));
+
+                // Sắp xếp tự động: Model mới nhất, nhanh nhất (Flash) luôn đứng đầu!
+                validModels.sort((a, b) => parseModelScore(b) - parseModelScore(a));
+
+                if (validModels.length > 0) {
+                    sessionStorage.setItem('gemini_live_models_cache', JSON.stringify(validModels));
+                }
+                return validModels;
+            } catch(e) {
+                console.warn('Lỗi lấy danh sách model động từ Google:', e);
+                return [];
+            }
+        }
+
+        async function getEffectiveGeminiModel(apiKey) {
+            let saved = getItemSafe('gemini_model') || 'auto';
+            if (apiKey) {
+                const live = await fetchLiveGeminiModels(apiKey);
+                if (live.length > 0) {
+                    if (!saved || saved === 'auto' || !live.includes(saved)) {
+                        const best = live[0];
+                        setItemSafe('gemini_model', best);
+                        return best;
+                    }
+                    return saved;
+                }
+            }
+            if (!saved || saved === 'auto' || saved.includes('lite') || saved.includes('3.')) {
+                return 'gemini-2.5-flash';
             }
             return saved;
         }
 
-        // DỰNG DROP DOWN MODEL ĐỘNG TỪ GOOGLE
-
-
-
+        // DỰNG DROP DOWN MODEL ĐỘNG TRỰC TIẾP TỪ GOOGLE API
         async function updateModelDropdown() {
-
-
-
-            const apiKey = getItemSafe('gemini_key') || (document.getElementById('cfg-gemini') ? document.getElementById('cfg-gemini').value : '');
-
-
-
+            const apiKey = getItemSafe('gemini_key') || (document.getElementById('cfg-gemini') ? document.getElementById('cfg-gemini').value.trim() : '');
             if(!apiKey) return;
 
-
-
             try {
-
-
-
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
-
-
-
-                if(!res.ok) return;
-
-
-
-                const data = await res.json();
-
-
-
-                const models = data.models || [];
-
-
-
-                
-
-
-
-                // Danh sách model đã bị ngưng hoặc không dùng cho generateContent thông thường
-
-
-
-                const deprecatedList = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.0-flash-001', 'gemini-2.0-flash-lite', 'gemini-2.0-flash-lite-001', 'gemini-3-pro-preview', 'gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts', 'gemini-2.5-flash-image', 'gemini-3-pro-image-preview'];
-
-
-
-                
-
-
-
-                const generateModels = models.filter(m => 
-
-
-
-                    m.supportedGenerationMethods && 
-
-
-
-                    m.supportedGenerationMethods.includes('generateContent')
-
-
-
-                ).map(m => m.name.replace('models/', '')).filter(m => !deprecatedList.includes(m));
-
-
-
-
-
-
-
-                if(generateModels.length > 0) {
-
-
-
+                const liveModels = await fetchLiveGeminiModels(apiKey);
+                if(liveModels.length > 0) {
                     const select = document.getElementById('cfg-model');
-
-
-
                     if(!select) return;
-
-
-
                     const savedValue = getItemSafe('gemini_model') || 'auto';
-
-
-
                     
-
-
-
                     select.innerHTML = '';
-
-
-
                     
-
-
-
-                    // Tùy chọn Auto luôn đứng đầu
-
-
-
+                    // Tùy chọn Auto luôn đứng đầu kèm tên model mới nhất
                     const autoOpt = document.createElement('option');
-
-
-
                     autoOpt.value = 'auto';
-
-
-
-                    autoOpt.textContent = '✨ Tự động chọn (Khuyên dùng - Tối ưu Free Tier)';
-
-
-
+                    autoOpt.textContent = `✨ Tự động chọn (Mới nhất: ${liveModels[0]})`;
                     select.appendChild(autoOpt);
-
-
-
                     
-
-
-
-                    // Sắp xếp ưu tiên các model Flash / Pro mới nhất
-
-
-
-                    const priorityList = [
-
-
-
-                        'gemini-3.1-flash-lite',
-
-
-
-                        'gemini-flash-lite-latest',
-
-
-
-                        'gemini-flash-latest',
-
-
-
-                        'gemini-3-flash-preview',
-
-
-
-                        'gemini-3.1-flash-lite-preview',
-
-
-
-                        'gemini-2.5-flash-lite',
-
-
-
-                        'gemini-3.1-pro-preview',
-
-
-
-                        'gemini-pro-latest'
-
-
-
-                    ];
-
-
-
-
-
-
-
-                    // Gom các model ưu tiên trước, rồi đến các model khác
-
-
-
-                    const sortedModels = [
-
-
-
-                        ...priorityList.filter(m => generateModels.includes(m)),
-
-
-
-                        ...generateModels.filter(m => !priorityList.includes(m))
-
-
-
-                    ];
-
-
-
-                    
-
-
-
-                    sortedModels.forEach(modelName => {
-
-
-
+                    liveModels.forEach((m, idx) => {
                         const option = document.createElement('option');
-
-
-
-                        option.value = modelName;
-
-
-
-                        
-
-
-
-                        let displayName = modelName;
-
-
-
-                        if(modelName === 'gemini-3.1-flash-lite') displayName = '🚀 Gemini 3.1 Flash Lite (Tối ưu Free Tier, Siêu nhanh)';
-
-
-
-                        else if(modelName === 'gemini-flash-lite-latest') displayName = '⚡ Gemini Flash Lite Latest (Bản nhẹ, Free Tier)';
-
-
-
-                        else if(modelName === 'gemini-flash-latest') displayName = '⚡ Gemini Flash Latest (Bản đầy đủ mới nhất)';
-
-
-
-                        else if(modelName === 'gemini-3-flash-preview') displayName = '🧪 Gemini 3 Flash Preview (Thế hệ 3)';
-
-
-
-                        else if(modelName === 'gemini-3.1-flash-lite-preview') displayName = '🧪 Gemini 3.1 Flash Lite Preview';
-
-
-
-                        else if(modelName === 'gemini-2.5-flash-lite') displayName = '🚀 Gemini 2.5 Flash Lite';
-
-
-
-                        else if(modelName === 'gemini-3.1-pro-preview') displayName = '💎 Gemini 3.1 Pro Preview (Phân tích nâng cao)';
-
-
-
-                        else if(modelName === 'gemini-pro-latest') displayName = '💎 Gemini Pro Latest (Bản Pro)';
-
-
-
-                        else if(modelName.includes('pro')) displayName = `💎 ${modelName} (Pro)`;
-
-
-
-                        else if(modelName.includes('flash')) displayName = `⚡ ${modelName}`;
-
-
-
-                        
-
-
-
-                        option.textContent = displayName;
-
-
-
+                        option.value = m;
+                        let badge = idx === 0 ? '🚀 Mới nhất' : (m.includes('flash') ? '⚡ Nhanh' : '💎 Pro');
+                        option.textContent = `[${badge}] ${m}`;
                         select.appendChild(option);
-
-
-
                     });
-
-
-
                     
-
-
-
-                    if(savedValue === 'auto' || generateModels.includes(savedValue)) {
-
-
-
+                    if(savedValue === 'auto' || liveModels.includes(savedValue)) {
                         select.value = savedValue;
-
-
-
-                    } else if(generateModels.includes('gemini-3.1-flash-lite')) {
-
-
-
-                        select.value = 'gemini-3.1-flash-lite';
-
-
-
                     } else {
-
-
-
                         select.value = 'auto';
-
-
-
+                        setItemSafe('gemini_model', 'auto');
                     }
-
-
-
                 }
-
-
-
             } catch(e) {
-
-
-
                 console.log("Error loading dynamic models:", e);
-
-
-
             }
-
-
-
         }
-
-
-
-
-
-
 
         function loadSettings() {
-
-
-
             document.getElementById('cfg-gemini').value = getItemSafe('gemini_key') || '';
-
-
-
             document.getElementById('cfg-github').value = getItemSafe('github_token') || '';
-
-
-
             document.getElementById('cfg-owner').value = getItemSafe('github_owner') || 'thang-vunam';
-
-
-
             document.getElementById('cfg-repo').value = 'daututaichinh-pro';
-
-
-
             
-
-
-
-            // Lấy model đã lưu trước
-
-
-
             const savedModel = getItemSafe('gemini_model') || 'auto';
-
-
-
             const modelSelect = document.getElementById('cfg-model');
-
-
-
             if (modelSelect) {
-
-
-
                 modelSelect.value = savedModel;
-
-
-
             }
-
-
-
             
-
-
-
-            // Gọi cập nhật model dropdown động dựa trên API key hiện tại
-
-
-
             updateModelDropdown();
-
-
-
         }
-
-
-
-
-
-
 
         function saveSettings() {
 
@@ -15309,18 +15028,15 @@ ${subCardsHtml}
             'gemini-1.5-pro'
         ];
 
-        // HELPER: Gọi Gemini API (có auto-retry + fallback model + timeout 35s)
+        // HELPER: Gọi Gemini API (Tự động thích ứng, Auto-fallback, Không bao giờ kẹt vòng lặp)
         async function callGemini(apiKey, prompt, modelOverride = null, timeoutMs = 35000, tried = []) {
-            let modelName = modelOverride || getEffectiveGeminiModel();
-            if (!modelName || modelName.includes('lite') || modelName.includes('3.')) {
-                modelName = 'gemini-2.5-flash';
-            }
+            let modelName = modelOverride || await getEffectiveGeminiModel(apiKey);
             const currentTried = [...tried, modelName];
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
             const debugEl = document.getElementById('debug-log');
             
             if(modelOverride) {
-                debugEl.innerText = `🔄 Đang thử model dự phòng: ${modelName}...`;
+                debugEl.innerText = `🔄 Đang chuyển sang model dự phòng: ${modelName}...`;
                 debugEl.style.color = '#60a5fa';
             }
             
@@ -15341,7 +15057,8 @@ ${subCardsHtml}
             } catch(e) {
                 clearTimeout(timeoutId);
                 if(e.name === 'AbortError') {
-                    const nextModel = FALLBACK_MODELS.find(m => !currentTried.includes(m));
+                    const liveModels = await fetchLiveGeminiModels(apiKey);
+                    const nextModel = liveModels.find(m => !currentTried.includes(m)) || FALLBACK_MODELS.find(m => !currentTried.includes(m));
                     if(nextModel) {
                         debugEl.innerText = `⚠️ Model ${modelName} phản hồi chậm. Tự động chuyển sang ${nextModel}...`;
                         debugEl.style.color = '#facc15';
@@ -15355,14 +15072,18 @@ ${subCardsHtml}
                 clearTimeout(timeoutId);
             }
             
+            // Xử lý khi gặp lỗi (400, 404 Model không tồn tại hoặc bị đổi tên, 429 Quota, 503)
             if(!res.ok) {
-                const nextModel = FALLBACK_MODELS.find(m => !currentTried.includes(m));
+                // Force refresh danh sách live model từ Google khi gặp lỗi
+                const liveModels = await fetchLiveGeminiModels(apiKey, true);
+                const nextModel = liveModels.find(m => !currentTried.includes(m)) || FALLBACK_MODELS.find(m => !currentTried.includes(m));
+                
                 if(nextModel) {
                     debugEl.innerText = `⚠️ Model ${modelName} (${res.status}). Đang tự chuyển sang ${nextModel}...`;
                     debugEl.style.color = '#facc15';
                     await new Promise(r => setTimeout(r, 800));
                     const result = await callGemini(apiKey, prompt, nextModel, timeoutMs, currentTried);
-                    debugEl.innerText = `✅ Đã dùng model dự phòng: ${nextModel}`;
+                    debugEl.innerText = `✅ Đã dùng model tự động: ${nextModel}`;
                     debugEl.style.color = '#4ade80';
                     setTimeout(() => { debugEl.innerText = ''; }, 4000);
                     return result;
@@ -15376,10 +15097,7 @@ ${subCardsHtml}
 
         // HELPER: Gọi Gemini API VỚI Google Search Grounding (cho tính năng Trending real-time)
         async function callGeminiWithSearch(apiKey, prompt, timeoutMs = 25000) {
-            let modelName = getEffectiveGeminiModel();
-            if (!modelName || modelName.includes('lite') || modelName.includes('3.')) {
-                modelName = 'gemini-2.5-flash';
-            }
+            let modelName = await getEffectiveGeminiModel(apiKey);
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
             const debugEl = document.getElementById('debug-log');
             
