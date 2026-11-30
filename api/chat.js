@@ -5,6 +5,46 @@ export const config = {
 
 const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzR7DDuzrT-noGp5phOjcj_3rXbBfL10gOJf7VGUFZd2E0r5yntQIpmq7AHSaU1C_0ung/exec';
 
+// ─── Telegram Bot Configuration (Server-Side Alert) ───
+const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '8956559584:AAFb05_i9RhFWTgB12S8o5gX5IX2Bfp4hHc';
+const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID || '670339055';
+
+// Trích xuất và chuẩn hóa số điện thoại Việt Nam (03x, 05x, 07x, 08x, 09x)
+function extractVietnamesePhone(text) {
+  if (!text || typeof text !== 'string') return null;
+  const cleaned = text.replace(/[\s\.\-\(\)]/g, '');
+  const match = cleaned.match(/(?<!\d)(?:(?:\+?84)|0)(3|5|7|8|9)\d{8}(?!\d)/);
+  if (!match) return null;
+  let raw = match[0];
+  if (raw.startsWith('+84')) raw = '0' + raw.slice(3);
+  else if (raw.startsWith('84') && raw.length === 11) raw = '0' + raw.slice(2);
+  return raw;
+}
+
+// Gửi thông báo Telegram tức thì (Bảo mật Server-side, Non-blocking)
+async function sendTelegramAlert(botToken, chatId, messageHtml) {
+  if (!botToken || !chatId) return;
+  try {
+    const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: messageHtml,
+        parse_mode: 'HTML',
+        disable_web_page_preview: true
+      })
+    });
+    if (!res.ok) {
+      const err = await res.text().catch(() => '');
+      console.error('Telegram Alert HTTP Error:', res.status, err);
+    }
+  } catch (err) {
+    console.error('Telegram Alert Network Error:', err);
+  }
+}
+
 // ─── System Prompt (hardcoded server-side để chống prompt injection) ───
 const CHATBOT_ZALO_URL = 'https://zalo.me/g/pvscez363';
 
@@ -79,7 +119,7 @@ export default async function handler(request, ctx) {
   }
 
   try {
-    const { history, sessionId } = await request.json();
+    const { history, sessionId, pageUrl, pageTitle } = await request.json();
 
     if (!history || !Array.isArray(history)) {
       return jsonResponse({ error: 'Invalid request: history required' }, 400, request);
@@ -183,24 +223,75 @@ export default async function handler(request, ctx) {
       }, 502, request);
     }
 
-    // Log to Google Sheets (Background)
-    if (sessionId && ctx && typeof ctx.waitUntil === 'function') {
+    // ─── Background Tasks: Sheets Log & Telegram Hot Lead Alert ───
+    const lastUserMessage = history[history.length - 1]?.parts?.[0]?.text || '';
+    const nowStr = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+
+    // 1. Log to Google Sheets (Background)
+    if (sessionId) {
       const logData = {
         action: 'log_chat',
         sessionId: sessionId,
-        userMessage: history[history.length - 1]?.parts?.[0]?.text || '',
+        userMessage: lastUserMessage,
         botReply: result.reply,
-        timestamp: new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
+        timestamp: nowStr
       };
       
-      ctx.waitUntil(
-        fetch(GOOGLE_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify(logData),
-          redirect: 'follow'
-        }).catch(e => console.error('Sheet Log Error:', e))
-      );
+      const sheetPromise = fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(logData),
+        redirect: 'follow'
+      }).catch(e => console.error('Sheet Log Error:', e));
+
+      if (ctx && typeof ctx.waitUntil === 'function') {
+        ctx.waitUntil(sheetPromise);
+      }
+    }
+
+    // 2. Phát hiện Hot Lead (Số điện thoại) và Alert qua Telegram ngay lập tức
+    const detectedPhone = extractVietnamesePhone(lastUserMessage);
+    if (detectedPhone) {
+      // Chống gửi trùng lặp trong cùng 1 phiên chat (Deduplication)
+      const priorUserText = history
+        .slice(0, -1)
+        .filter(m => m.role === 'user')
+        .flatMap(m => m.parts || [])
+        .map(p => p.text || '')
+        .join(' ');
+
+      const alreadyAlerted = extractVietnamesePhone(priorUserText) === detectedPhone;
+
+      if (!alreadyAlerted) {
+        const pageLink = pageUrl || request.headers.get('referer') || 'https://www.daututaichinh.pro/';
+        const pageName = pageTitle || 'Website DauTuTaiChinh.pro';
+
+        const safeUserMsg = lastUserMessage
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+
+        const alertMessage = 
+`🔥 <b>HOT LEAD MỚI - KHÁCH ĐỂ LẠI SĐT TRÊN CHATBOT!</b>
+
+📱 <b>Số điện thoại:</b> <code>${detectedPhone}</code>
+💬 <b>Nội dung khách hỏi:</b>
+<i>"${safeUserMsg.length > 250 ? safeUserMsg.slice(0, 250) + '...' : safeUserMsg}"</i>
+
+🌐 <b>Trang đang xem:</b> <a href="${pageLink}">${pageName}</a>
+🆔 <b>Session:</b> <code>${sessionId || 'N/A'}</code>
+⏰ <b>Thời gian:</b> ${nowStr}
+
+⚡ <b>HÀNH ĐỘNG NGAY:</b>
+👉 <a href="https://zalo.me/${detectedPhone}">Bấm mở Zalo kết bạn ngay</a>
+👉 <a href="tel:${detectedPhone}">Bấm gọi điện thoại trực tiếp</a>`;
+
+        const telePromise = sendTelegramAlert(TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, alertMessage);
+
+        if (ctx && typeof ctx.waitUntil === 'function') {
+          ctx.waitUntil(telePromise);
+        }
+      }
     }
 
     return jsonResponse({ reply: result.reply }, 200, request);

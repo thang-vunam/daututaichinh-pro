@@ -271,7 +271,9 @@ async function sendMessage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         sessionId: getSessionId(),
-        history: chatHistory
+        history: chatHistory,
+        pageUrl: window.location.href,
+        pageTitle: document.title
       })
     });
 
