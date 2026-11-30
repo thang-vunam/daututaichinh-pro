@@ -5,7 +5,8 @@ export const config = {
 
 const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzR7DDuzrT-noGp5phOjcj_3rXbBfL10gOJf7VGUFZd2E0r5yntQIpmq7AHSaU1C_0ung/exec';
 
-// ─── Telegram Bot Configuration (Server-Side Alert) ───
+// ─── Telegram & n8n Lead Hub Configuration (Server-Side Alert) ───
+const N8N_LEAD_WEBHOOK_URL = process.env.N8N_LEAD_WEBHOOK_URL || 'https://n8n.kotaduck.cc/webhook/lead-alert';
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '8956559584:AAFb05_i9RhFWTgB12S8o5gX5IX2Bfp4hHc';
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID || '670339055';
 
@@ -249,7 +250,7 @@ export default async function handler(request, ctx) {
       }
     }
 
-    // 2. Phát hiện Hot Lead (Số điện thoại) và Alert qua Telegram ngay lập tức
+    // 2. Phát hiện Hot Lead (Số điện thoại) và chuyển tiếp n8n (Delay 3 phút gom trọn vẹn hội thoại)
     const detectedPhone = extractVietnamesePhone(lastUserMessage);
     if (detectedPhone) {
       // Chống gửi trùng lặp trong cùng 1 phiên chat (Deduplication)
@@ -266,17 +267,28 @@ export default async function handler(request, ctx) {
         const pageLink = pageUrl || request.headers.get('referer') || 'https://www.daututaichinh.pro/';
         const pageName = pageTitle || 'Website DauTuTaiChinh.pro';
 
-        const safeUserMsg = lastUserMessage
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;');
+        const leadPayload = {
+          source: 'chatbot',
+          sessionId: sessionId || 'anonymous',
+          phone: detectedPhone,
+          pageUrl: pageLink,
+          pageTitle: pageName,
+          timestamp: nowStr,
+          history: history
+        };
 
-        const alertMessage = 
-`🔥 <b>HOT LEAD MỚI - KHÁCH ĐỂ LẠI SĐT TRÊN CHATBOT!</b>
+        const sendDirectFallback = () => {
+          const safeUserMsg = lastUserMessage
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+
+          const fallbackMsg = 
+`🔥 <b>HOT LEAD MỚI - KHÁCH ĐỂ LẠI SĐT TRÊN CHATBOT! (Trực tiếp)</b>
 
 📱 <b>Số điện thoại:</b> <code>${detectedPhone}</code>
 💬 <b>Nội dung khách hỏi:</b>
-<i>"${safeUserMsg.length > 250 ? safeUserMsg.slice(0, 250) + '...' : safeUserMsg}"</i>
+<i>"${safeUserMsg.length > 300 ? safeUserMsg.slice(0, 300) + '...' : safeUserMsg}"</i>
 
 🌐 <b>Trang đang xem:</b> <a href="${pageLink}">${pageName}</a>
 🆔 <b>Session:</b> <code>${sessionId || 'N/A'}</code>
@@ -286,10 +298,25 @@ export default async function handler(request, ctx) {
 👉 <a href="https://zalo.me/${detectedPhone}">Bấm mở Zalo kết bạn ngay</a>
 👉 <a href="tel:${detectedPhone}">Bấm gọi điện thoại trực tiếp</a>`;
 
-        const telePromise = sendTelegramAlert(TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, alertMessage);
+          return sendTelegramAlert(TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, fallbackMsg);
+        };
+
+        const dispatchPromise = fetch(N8N_LEAD_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(leadPayload)
+        }).then(async (res) => {
+          if (!res.ok) {
+            console.warn('n8n webhook returned non-ok, using direct Telegram fallback');
+            return sendDirectFallback();
+          }
+        }).catch(err => {
+          console.error('n8n webhook unreachable, using direct Telegram fallback:', err);
+          return sendDirectFallback();
+        });
 
         if (ctx && typeof ctx.waitUntil === 'function') {
-          ctx.waitUntil(telePromise);
+          ctx.waitUntil(dispatchPromise);
         }
       }
     }
