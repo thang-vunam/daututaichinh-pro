@@ -203,6 +203,8 @@ const articleData = parseGeminiOutput(rawText);
 
 // Curated Unsplash photo bank with distinct sentiment & topics - 100% VERIFIED FINANCIAL CHARTS & WALL STREET
 const photoBank = [
+  { id: 'photo-1642790106117-e829e14a795f', sentiment: 'neutral', tags: ['thị trường', 'giao dịch', 'cổ phiếu', 'chứng khoán', 'chart', 'kỹ thuật', 'giằng co', 'phân hóa'] },
+  { id: 'photo-1642543492481-44e81e3914a7', sentiment: 'neutral', tags: ['bảng điện', 'màn hình', 'dữ liệu', 'thị trường', 'phân tích', 'trading', 'chứng khoán'] },
   // BULLISH / TĂNG ĐIỂM / BỨT PHÁ / CHARGING BULL / SẮC XANH
   { id: 'photo-1535320903710-d993d3d77d29', sentiment: 'bullish', tags: ['bull', 'charging bull', 'tăng', 'bứt phá', 'vượt đỉnh', 'sóng tăng', 'hưng phấn', 'tăng vọt', 'rally', 'uptrend', 'xanh'] },
   { id: 'photo-1590283603385-17ffb3a7f29f', sentiment: 'bullish', tags: ['bull', 'tăng trưởng', 'tăng điểm', 'bứt phá', 'phục hồi', 'hồi phục', 'thanh khoản', 'chart', 'trading', 'screen', 'green'] },
@@ -268,7 +270,7 @@ function pickCoverImage(query, title, todayStr) {
   }
 
   // DEDUPLICATION: Loại trừ ảnh bị trùng lặp nhiều ngày gần đây (chiếc laptop dark chart)
-  const excludedPhotos = ['photo-1460925895917-afdab827c52f', 'photo-1611974789855-9c2a0a7236a3'];
+  const excludedPhotos = ['photo-1460925895917-afdab827c52f', 'photo-1518186285589-2f7649de83e0', 'photo-1768242079046-c9c633187db1'];
   pool = pool.filter(p => !excludedPhotos.includes(p.id));
 
   // 3. Score matching
@@ -494,17 +496,16 @@ function applySmartLinking(html, category, topic) {
   // DEFENSIVE CLEANUP: Remove any double/redundant outer parentheses around ticker badges e.g. ( [📈 BID] )
   modifiedHtml = modifiedHtml.replace(/\(\s*(<a\s+[^>]*class=["']ticker-badge["'][^>]*>[\s\S]*?<\/a>)\s*\)/gi, '$1');
 
-  // TIER 1 & 2: Hub pages
+  // TIER 1 & 2: Hub pages (BẢO LƯU 100% CÂU CHỮ TÁC GIẢ - CHỈ BỌC THẺ <a> QUANH TỪ KHỚP)
   if (!modifiedHtml.includes('/market/') && !modifiedHtml.includes('/blog/') && !modifiedHtml.includes('/download/')) {
     if (category === 'market') {
-      const marketPhrases = ['Thị trường tiếp tục', 'Hôm nay thị trường', 'Thị trường chứng khoán', 'Diễn biến thị trường', 'Thị trường'];
-      const chosenCap = marketPhrases[Math.floor(Math.random() * marketPhrases.length)];
-      modifiedHtml = safeReplaceFirstInParagraphs(modifiedHtml, 'thị trường chứng khoán', (m, cap) => {
-        return `<a href="/market/">${cap ? chosenCap : 'thị trường'}</a>`;
+      modifiedHtml = safeReplaceFirstInParagraphs(modifiedHtml, 'thị trường chứng khoán|nhận định thị trường|thị trường', (m) => {
+        return `<a href="/market/">${m}</a>`;
       });
     } else {
-      modifiedHtml = safeReplaceFirstInParagraphs(modifiedHtml, 'đầu tư', (m, cap) => {
-        return `<a href="/blog/">${cap ? 'Kiến thức đầu tư' : 'kiến thức đầu tư'} chuyên sâu</a>`;
+      // Với blog: Bọc chính xác từ khóa, TUYỆT ĐỐI KHÔNG chèn thêm từ ngữ làm hỏng ngữ pháp câu
+      modifiedHtml = safeReplaceFirstInParagraphs(modifiedHtml, 'kiến thức đầu tư|tài chính cá nhân|quản lý tài chính|đầu tư tài chính|đầu tư', (m) => {
+        return `<a href="/blog/">${m}</a>`;
       });
     }
   }
@@ -538,21 +539,78 @@ function getKpiTheme(label, val) {
 
 function buildKeyTakeaways(summaryMsg, kpiCards, body, category) {
   let kpiList = [];
+  const standardLabels = ['VN-Index', 'Thanh khoản HOSE', 'Khối ngoại (HOSE)', 'Độ rộng thị trường'];
   if (kpiCards && Array.isArray(kpiCards) && kpiCards.length >= 2) {
-    kpiList = kpiCards.map(c => ({
-      label: c.label || c.name || 'Chỉ số',
-      val: c.val || c.value || '--'
-    }));
-  } else {
-    const peMatch = body.match(/P\/E[^0-9]{1,20}(\d+[,.]\d+(\s*–\s*\d+[,.]\d+)?\s*(?:lần|x)?)/i);
-    const vniMatch = body.match(/VN-Index[^0-9]{1,20}([12][,.]?\d{3}[,.]?\d*)/i);
-    const lnstMatch = body.match(/LNST[^0-9]{1,20}([+-]?\d+[,.]?\d*\s*%(?:\s*YoY)?)/i);
-    const knMatch = body.match(/khối ngoại[^0-9]{1,30}(\d+[,.]?\d*\s*tỷ)/i);
+    kpiList = kpiCards.map((c, idx) => {
+      let lbl = (c.label || c.name || '').trim();
+      if (!lbl || lbl.toLowerCase() === 'chỉ số' || lbl.toLowerCase() === 'chỉ số vn-index') {
+        lbl = standardLabels[idx] || 'Chỉ số thị trường';
+      }
+      const cleanVal = String(c.val || c.value || '--')
+        .replace(/(\d+)\s*mã\s*(tăng|giảm|tham chiếu|đứng giá)/gi, '$1 $2')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+      return {
+        label: lbl,
+        val: cleanVal
+      };
+    });
 
-    if (vniMatch) kpiList.push({ label: 'Chỉ Số VN-Index', val: vniMatch[1] + ' đ' });
-    if (peMatch) kpiList.push({ label: 'P/E Định Giá', val: peMatch[1] });
-    if (lnstMatch) kpiList.push({ label: 'Tăng Trưởng LNST', val: lnstMatch[1] });
-    if (knMatch) kpiList.push({ label: 'Khối Ngoại Giao Dịch', val: knMatch[1] });
+    // GATEKEEPER ĐỐI SOÁT CHÉO: Đồng bộ số liệu KPI với bảng số liệu (table) trong bài viết
+    const tableHoseMatch = body.match(/<td>Thanh khoản HOSE<\/td>\s*<td>(?:<strong>)?(.*?)(?:<\/strong>)?<\/td>/i);
+    if (tableHoseMatch) {
+      const rawVal = tableHoseMatch[1].replace(/<[^>]+>/g, '').trim();
+      const valM = rawVal.match(/(\d+[\.,]?\d*)\s*(tỷ|triệu|đ|VND)?/i);
+      if (valM) {
+        const cleanVal = valM[1] + (valM[2] ? ' ' + valM[2] : ' tỷ');
+        for (const card of kpiList) {
+          if (/thanh khoản/i.test(card.label)) {
+            card.val = cleanVal;
+          }
+        }
+      }
+    }
+
+    // Lọc bỏ bất kỳ thẻ nào bị nghi ngờ hoặc dán nhãn chưa có/tham chiếu
+    kpiList = kpiList.filter(card => {
+      const v = String(card.val || '').toLowerCase();
+      if (v.includes('tham chiếu') || v.includes('chưa có') || v.includes('dự kiến') || v === '--') {
+        return false;
+      }
+      return true;
+    });
+
+    // LỌC THÔNG MINH CHO CHUYÊN MỤC BLOG: Tuyệt đối không để số liệu chứng khoán (VN-Index, Thanh khoản...) lọt vào bài blog tài chính cá nhân/triết lý
+    if (category === 'blog') {
+      kpiList = kpiList.filter(card => {
+        const lbl = String(card.label || '').toLowerCase();
+        if (lbl.includes('vn-index') || lbl.includes('thanh khoản') || lbl.includes('khối ngoại') || lbl.includes('độ rộng')) {
+          // Chỉ giữ lại nếu thân bài viết THỰC SỰ có chứa từ khóa đó (phân tích chứng khoán)
+          return body.toLowerCase().includes(lbl);
+        }
+        return true;
+      });
+    }
+
+    if (kpiList.length < 2) {
+      kpiList = [];
+    }
+    // Đồng bộ ngược lại cho articleData.kpiCards để tin nhắn Telegram cũng hiển thị số liệu sạch
+    articleData.kpiCards = kpiList;
+  } else {
+    // Với category === 'market': tìm VN-Index, Khối ngoại
+    if (category === 'market') {
+      const vniMatch = body.match(/VN-Index[^0-9]{1,20}([12][,.]?\d{3}[,.]?\d*)/i);
+      const knMatch = body.match(/khối ngoại[^0-9]{1,30}(\d+[,.]?\d*\s*tỷ)/i);
+      if (vniMatch) kpiList.push({ label: 'VN-Index', val: vniMatch[1] + ' đ' });
+      if (knMatch) kpiList.push({ label: 'Khối ngoại (HOSE)', val: knMatch[1] });
+    } else {
+      // Với category === 'blog': Chỉ bóc tách P/E, LNST nếu có trong bài phân tích doanh nghiệp
+      const peMatch = body.match(/P\/E[^0-9]{1,20}(\d+[,.]\d+(\s*–\s*\d+[,.]\d+)?\s*(?:lần|x)?)/i);
+      const lnstMatch = body.match(/LNST[^0-9]{1,20}([+-]?\d+[,.]?\d*\s*%(?:\s*YoY)?)/i);
+      if (peMatch) kpiList.push({ label: 'P/E Định Giá', val: peMatch[1] });
+      if (lnstMatch) kpiList.push({ label: 'Tăng Trưởng LNST', val: lnstMatch[1] });
+    }
 
     // Bóc tách thêm các chỉ số P/B, Tín dụng nếu có trong bài
     const pbMatch = body.match(/P\/B[^0-9]{1,20}(\d+[,.]\d+(\s*–\s*\d+[,.]\d+)?\s*(?:lần|x)?)/i);
@@ -571,12 +629,12 @@ function buildKeyTakeaways(summaryMsg, kpiCards, body, category) {
     const colCount = Math.min(4, kpiList.length);
     const cardsHtml = kpiList.slice(0, 4).map(k => {
       const theme = getKpiTheme(k.label, k.val);
-      return `        <div class="metric-card" style="background: rgba(15, 23, 42, 0.85); border: 1px solid ${theme.border}; border-radius: 8px; padding: 12px 14px; text-align: center;">
-          <div class="metric-label" style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;">${k.label}</div>
-          <div class="metric-val" style="font-size: 1.15rem; font-weight: 700; color: ${theme.color} !important; font-family: var(--font-mono, monospace); margin-top: 4px; font-variant-numeric: tabular-nums;">${k.val}</div>
+      return `        <div class="metric-card" style="background: rgba(15, 23, 42, 0.85); border: 1px solid ${theme.border}; border-radius: 8px; padding: 10px 10px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; box-sizing: border-box;">
+          <div class="metric-label" style="font-size: 0.68rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.3px; line-height: 1.25;">${k.label}</div>
+          <div class="metric-val" style="font-size: 1rem; font-weight: 700; color: ${theme.color} !important; font-family: var(--font-mono, monospace); margin-top: 4px; line-height: 1.3; font-variant-numeric: tabular-nums;">${k.val}</div>
         </div>`;
     }).join('\n');
-    metricsGridHtml = `\n      <div class="gseo-metrics-grid" style="display: grid; grid-template-columns: repeat(${colCount}, 1fr); gap: 12px; margin-top: 16px; width: 100%;">\n${cardsHtml}\n      </div>`;
+    metricsGridHtml = `\n      <div class="gseo-metrics-grid" style="display: grid; grid-template-columns: repeat(${colCount}, 1fr); gap: 10px; margin-top: 14px; width: 100%;">\n${cardsHtml}\n      </div>`;
   }
 
   const finalMsg = summaryMsg || 'Phân tích dữ liệu tài chính chuyên sâu và kịch bản vận hành chiến lược cho nhà đầu tư.';
@@ -649,6 +707,9 @@ let rawBody = (normalizerData.mode === 'manual' && normalizerData.formattedHtml)
 // Lớp phòng vệ 1: Unescape mọi ký tự \n, \r, \t, \" còn sót lại từ JSON encoding
 if (typeof rawBody === 'string') {
   rawBody = rawBody.replace(/\\r/g, '').replace(/\\n/g, '\n').replace(/\\t/g, ' ').replace(/\\"/g, '"');
+  // Lớp phòng vệ chống trùng lặp FAQ: Quét sạch triệt để bất kỳ đoạn FAQ nào Gemini vô tình viết vào thân bài
+  rawBody = rawBody.replace(/<h[23][^>]*>(?:(?:\d+\.|\b)(?:\s*|&nbsp;)*(?:câu hỏi thường gặp|faq|hỏi đáp|thắc mắc thường gặp)[\s\S]*?)<\/h[23]>[\s\S]*?(?=(?:<h[23]|$))/gi, '');
+  rawBody = rawBody.replace(/<section class="faq-section"[\s\S]*?<\/section>/gi, '');
 }
 
 let processedBody = ensureSemanticHeadings(rawBody);
@@ -835,9 +896,36 @@ ${faqSchemaTag}
     .gseo-metrics-grid {
       display: grid !important;
       grid-template-columns: repeat(4, 1fr) !important;
-      gap: 12px !important;
-      margin-top: 16px !important;
+      gap: 10px !important;
+      margin-top: 14px !important;
       width: 100% !important;
+    }
+    .metric-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 8px;
+      padding: 10px 10px !important;
+      text-align: center !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      align-items: center !important;
+      box-sizing: border-box !important;
+    }
+    .metric-label {
+      font-size: 0.68rem !important;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.3px !important;
+      line-height: 1.25 !important;
+    }
+    .metric-val {
+      font-size: 1rem !important;
+      font-weight: 700;
+      margin-top: 4px !important;
+      line-height: 1.3 !important;
+      font-family: var(--font-mono, monospace) !important;
+      font-variant-numeric: tabular-nums;
     }
     @media (max-width: 768px) {
       .gseo-metrics-grid {
@@ -845,25 +933,22 @@ ${faqSchemaTag}
         gap: 8px !important;
       }
     }
-    .metric-card {
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(245, 158, 11, 0.25);
-      border-radius: 8px;
-      padding: 12px 14px;
-      text-align: center;
-    }
-    .metric-label {
-      font-size: 0.75rem;
-      color: #94a3b8;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .metric-val {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-top: 4px;
-      font-family: var(--font-mono, monospace) !important;
-      font-variant-numeric: tabular-nums;
+    @media (max-width: 480px) {
+      .gseo-metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      .metric-card {
+        padding: 8px 6px !important;
+      }
+      .metric-label {
+        font-size: 0.65rem !important;
+        letter-spacing: 0.2px !important;
+      }
+      .metric-val {
+        font-size: 0.92rem !important;
+        line-height: 1.25 !important;
+      }
     }
     .ticker-badge {
       display: inline-flex;

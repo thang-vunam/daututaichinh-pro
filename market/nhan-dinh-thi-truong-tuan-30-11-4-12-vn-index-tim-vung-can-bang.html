@@ -826,17 +826,19 @@ body { background: #0b1120; color: #cbd5e1; font-family: 'Inter', system-ui, san
 }
 @media (max-width: 480px) {
   .gseo-metrics-grid {
-    grid-template-columns: repeat(2, 1fr) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 8px !important;
   }
   .metric-card {
-    padding: 10px 8px !important;
+    padding: 8px 6px !important;
   }
   .metric-val {
-    font-size: 1.05rem !important;
+    font-size: 0.92rem !important;
+    line-height: 1.25 !important;
   }
   .metric-label {
-    font-size: 0.7rem !important;
+    font-size: 0.65rem !important;
+    letter-spacing: 0.2px !important;
   }
 }
 
