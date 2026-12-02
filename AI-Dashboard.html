@@ -3401,6 +3401,16 @@ Bạn có thể viết:
 
         // BỘ NHỚ RAM DỰ PHÒNG
 
+        const VI_YMYL_EDITORIAL_RULES = `QUY CHUẨN NGÔN NGỮ TIẾNG VIỆT & E-E-A-T TÀI CHÍNH (YMYL - BẮT BUỘC):
+1. ANSWER FIRST (40-60 TỪ ĐẦU): Ngay đoạn mở bài và 40-60 từ đầu mỗi mục H2, trả lời trực diện luận điểm/câu hỏi trọng tâm trước rồi mới giải thích bối cảnh. Mỗi đoạn văn viết độc lập, rõ nghĩa để Google AI Overviews có thể trích dẫn trực tiếp.
+2. LUẬT QUẢNG CÁO VN & CHỐNG BỊA SỐ: Tuyệt đối KHÔNG dùng từ khẳng định tuyệt đối thiếu chứng cứ ("nhất", "số 1", "hàng đầu", "duy nhất", "tốt nhất", "rẻ nhất", "100%", "cam kết chắc chắn lãi", "không rủi ro"). Mọi con số, tỷ suất, mốc điểm phải có nguồn kiểm chứng hoặc theo dữ liệu tác giả nhập; tuyệt đối không tự bịa số liệu hay trích dẫn.
+3. LỌC SẠCH 14 DẤU HIỆU "VĂN MÁY AI":
+   - CẤM mở bài sáo rỗng ("Trong bối cảnh hiện nay...", "Trong thời đại công nghệ 4.0...", "Hãy cùng tìm hiểu...", "Bài viết dưới đây sẽ giúp bạn...").
+   - CẤM lạm dụng từ nối đầu đoạn ("Bên cạnh đó", "Ngoài ra", "Hơn nữa", "Không chỉ... mà còn...") và CẤM lặp 3 tính từ/cụm sáo rỗng liên tiếp ("vô cùng quan trọng", "đóng vai trò then chốt", "không thể phủ nhận").
+   - CẤM kết bài rỗng ("Tóm lại đây là lựa chọn tuyệt vời"). Hãy kết bằng nhận định chiến lược hoặc bước hành động cụ thể.
+   - Đan xen câu ngắn/dài tự nhiên, thuần Việt; chỉ in đậm (<strong>) đúng thuật ngữ và con số trọng tâm (KHÔNG bôi đậm cả câu, KHÔNG chèn emoji vào giữa văn xuôi hoặc tiêu đề thân bài).
+4. CHUẨN YMYL TÀI CHÍNH: Phân biệt rạch ròi dữ kiện thực tế với kịch bản dự phóng; nêu rõ nguồn chính thức (HOSE, HNX, UBCKNN, SBV, BCTC doanh nghiệp) và ngày tham chiếu; giữ giọng văn chuyên gia khách quan ("chúng tôi – bạn"), không hứa hẹn lợi nhuận.`;
+
 
 
         let memoryStorage = {};
@@ -6304,6 +6314,9 @@ NHIỆM VỤ BIÊN TẬP VÀ KIẾN TRÚC NỘI DUNG CHUYÊN NGHIỆP:
    - NGUYÊN TẮC CHỐNG LẶP NỘI DUNG (DEDUPLICATION):
      * Trong các đoạn văn, TUYỆT ĐỐI KHÔNG lặp lại cùng một câu văn hoặc cùng một nhận định 2 lần. Câu từ phải gãy gọn, tinh tế.
 
+${VI_YMYL_EDITORIAL_RULES}
+(Lưu ý: Áp dụng chuẩn câu chữ trên khi biên tập và chuẩn hóa, đồng thời bảo toàn nguyên vẹn 100% số liệu và các mục nội dung của tác giả.)
+
 BẮT BUỘC TRẢ VỀ THEO ĐÚNG 2 KHỐI SAU:
 
 <<<SEO_JSON>>>
@@ -8531,6 +8544,7 @@ QUY TẮC BẮT BUỘC:
 
 
 • Tập trung vào: góc nhìn chiến lược, phân tích dòng tiền, cơ hội/rủi ro nhóm ngành, định giá và câu chuyện kinh doanh thực tế.
+• CẤM dùng từ tuyệt đối không dẫn chứng (số 1, tốt nhất, duy nhất, 100%, chắc chắn lãi) và CẤM giật tít sáo rỗng.
 
 
 
@@ -8567,6 +8581,7 @@ QUY TẮC BẮT BUỘC:
 
 
 • Tập trung vào: Hành động của dòng tiền nội/ngoại, vùng kháng cự/hỗ trợ, tâm điểm cổ phiếu dẫn dắt, chiến lược giao dịch thực chiến cho nhà đầu tư cá nhân trong ngắn/trung hạn.
+• CẤM dùng từ khẳng định tuyệt đối thiếu chứng cứ (nhất, duy nhất, 100%, chắc chắn).
 
 
 
@@ -8595,6 +8610,7 @@ QUY TẮC BẮT BUỘC:
 
 
 • Tập trung vào: chiến lược đầu tư thông minh, quản lý dòng tiền, cơ hội tích sản, thị trường lãi suất/vàng/bất động sản/fintech.
+• CẤM dùng từ khẳng định tuyệt đối thiếu chứng cứ (tốt nhất, số 1, duy nhất, 100%) và tránh mẫu tiêu đề sáo rỗng.
 
 
 
@@ -10864,6 +10880,8 @@ TIÊU CHUẨN 3 TRỤ CỘT BẮT BUỘC (SEO - gSEO - pSEO):
 
 4. LIÊN KẾT NỘI BỘ (INTERNAL DUAL-LINKING):
 • Chèn 1-2 liên kết nội bộ tự nhiên trỏ về /market/ hoặc /co-phieu/ hoặc bài viết liên quan.
+
+5. ${VI_YMYL_EDITORIAL_RULES}
 
 BẮT BUỘC TRẢ VỀ DUY NHẤT 1 CHUỖI JSON HỢP LỆ THEO CẤU TRÚC:
 {
@@ -17883,6 +17901,9 @@ NGUYÊN TẮC BẮT BUỘC KHI CHỈNH SỬA:
 4. Tuyệt đối giữ lại các liên kết (thẻ a) hiện có trong nội dung để đảm bảo tối ưu SEO, không được tự ý gỡ bỏ hoặc sửa đổi liên kết trừ khi người dùng yêu cầu rõ ràng.
 
 5. KHÔNG tự ý chèn bất kỳ thẻ <img> thô nào vào nội dung bài viết.
+
+6. ${VI_YMYL_EDITORIAL_RULES}
+(Lưu ý khi chỉnh sửa: Áp dụng chuẩn câu chữ trên cho phần sửa mới hoặc trau chuốt lại, đồng thời giữ nguyên cấu trúc các mục chưa yêu cầu sửa.)
 
 ĐỊNH DẠNG TRẢ VỀ (BẮT BUỘC DÙNG CẤU TRÚC PHÂN ĐOẠN SAU ĐỂ TRÁNH LỖI JSON):
 

@@ -9,6 +9,16 @@ const categoryName = category === 'market' ? 'Thị trường (Báo cáo Phân t
 let systemPrompt = '';
 let useGoogleSearch = true;
 
+const VI_YMYL_EDITORIAL_RULES = `QUY CHUẨN NGÔN NGỮ TIẾNG VIỆT & E-E-A-T TÀI CHÍNH (YMYL - BẮT BUỘC):
+1. ANSWER FIRST (40-60 TỪ ĐẦU): Ngay đoạn mở bài (<p> đầu tiên) và 40-60 từ đầu mỗi mục <h2>, phải trả lời TRỰC DIỆN luận điểm/câu hỏi trọng tâm trước rồi mới phân tích bối cảnh. Mỗi đoạn văn viết độc lập, súc tích để Google AI Overviews có thể trích dẫn trực tiếp.
+2. LUẬT QUẢNG CÁO VN & CHỐNG BỊA SỐ: Tuyệt đối KHÔNG dùng từ khẳng định tuyệt đối thiếu chứng cứ ("nhất", "số 1", "hàng đầu", "duy nhất", "tốt nhất", "rẻ nhất", "100%", "cam kết chắc chắn lãi", "không rủi ro"). Mọi con số, tỷ suất, mốc điểm phải có nguồn kiểm chứng hoặc theo dữ liệu tác giả nhập; tuyệt đối không tự bịa số liệu hay trích dẫn.
+3. LỌC SẠCH 14 DẤU HIỆU "VĂN MÁY AI":
+   - CẤM mở bài sáo rỗng ("Trong bối cảnh hiện nay...", "Trong thời đại công nghệ 4.0...", "Hãy cùng tìm hiểu...", "Bài viết dưới đây sẽ giúp bạn...").
+   - CẤM lạm dụng từ nối đầu đoạn ("Bên cạnh đó", "Ngoài ra", "Hơn nữa", "Không chỉ... mà còn...") và CẤM lặp 3 tính từ/cụm sáo rỗng liên tiếp ("vô cùng quan trọng", "đóng vai trò then chốt", "không thể phủ nhận").
+   - CẤM kết bài rỗng ("Tóm lại đây là lựa chọn tuyệt vời"). Hãy kết bằng nhận định chiến lược hoặc bước hành động cụ thể.
+   - Đan xen câu ngắn/dài tự nhiên, thuần Việt; chỉ in đậm (<strong>) đúng thuật ngữ và con số trọng tâm (KHÔNG bôi đậm cả câu, KHÔNG chèn emoji vào giữa văn xuôi hoặc tiêu đề thân bài).
+4. CHUẨN YMYL TÀI CHÍNH: Phân biệt rạch ròi dữ kiện thực tế với kịch bản dự phóng; nêu rõ nguồn chính thức (HOSE, HNX, UBCKNN, SBV, BCTC doanh nghiệp) và ngày tham chiếu; giữ giọng văn chuyên gia khách quan ("chúng tôi – bạn"), không hứa hẹn lợi nhuận.`;
+
 if (mode === 'manual') {
   useGoogleSearch = false;
   systemPrompt = `Hôm nay là ngày ${today}, năm ${currentYear}. Bạn là Chuyên gia Tối ưu hóa SEO & Đóng gói bài viết chuẩn RankMath tại website Đầu tư & Tài chính chuyên sâu (daututaichinh.pro).
@@ -20,6 +30,9 @@ BẮT BUỘC về Liên kết nội bộ & Liên kết ngoài (SEO & GEO):
   + <a href="/blog/">kiến thức đầu tư chuyên sâu</a>
   + <a href="/download/">tài liệu đầu tư tài chính miễn phí</a>
 - Liên kết ngoài: 1 link uy tín (HOSE: https://www.hsx.vn, SBV: https://sbv.gov.vn, GSO: https://gso.gov.vn).
+
+${VI_YMYL_EDITORIAL_RULES}
+(Lưu ý: Áp dụng chuẩn trên cho sapo, summaryMsg, faqs và phần biên tập; giữ trọn vẹn 100% nội dung và số liệu gốc tác giả cung cấp.)
 
 Nhiệm vụ của bạn là PHÂN TÍCH nội dung tác giả cung cấp để sinh bộ Metadata SEO, trích xuất thông điệp trọng tâm, các thẻ số liệu định lượng và bộ câu hỏi FAQ chuẩn Schema:
 
@@ -43,10 +56,10 @@ TRẢ VỀ ĐÚNG 1 CHUỖI JSON HỢP LỆ DUY NHẤT:
     "<strong>Tiêu điểm 1:</strong> Ý tóm tắt cốt lõi...",
     "<strong>Tiêu điểm 2:</strong> Ý tóm tắt cốt lõi..."
   ],
-  "kpiCards": [
-    {"label": "Chỉ Số VN-Index", "val": "1,850.25 đ"},
-    {"label": "P/E Thị Trường", "val": "13.8x"}
-  ],
+  "kpiCards": ${category === 'market' ? `[
+    {"label": "VN-Index", "val": "1,650.25 đ"},
+    {"label": "Thanh khoản HOSE", "val": "15.000 tỷ"}
+  ]` : `null`},
   "faqs": [
     {"question": "Câu hỏi thực tế người đọc quan tâm nhất 1?", "answer": "Câu trả lời ngắn gọn, chuẩn xác từ 2-3 câu..."},
     {"question": "Câu hỏi thực tế người đọc quan tâm nhất 2?", "answer": "Câu trả lời ngắn gọn, chuẩn xác từ 2-3 câu..."},
@@ -64,13 +77,26 @@ Người dùng đang duyệt bài viết tại https://www.daututaichinh.pro/pre
 "${data.revisionInstructions || 'Hiệu chỉnh nội dung bài viết'}"
 
 NỘI DUNG BÀI VIẾT HIỆN TẠI (BASELINE):
-${data.baselineHtml ? data.baselineHtml.substring(0, 18000) : 'Bài viết nhận định thị trường ngày ' + today}
+${(data.formattedHtml || (data.baselineHtml ? (data.baselineHtml.match(/<div class="article-body">([\s\S]*?)<\/div>/i)?.[1] || data.baselineHtml) : ('Bài viết nhận định thị trường ngày ' + today))).substring(0, 35000)}
 
 QUY TẮC HIỆU CHỈNH (CRITICAL):
-1. GIỮ NGUYÊN toàn bộ cấu trúc bài viết, phong cách viết chuyên nghiệp, các mục <h2>, <h3>, bộ câu hỏi FAQ, các thẻ KPI và bảng biểu infographic không được yêu cầu sửa đổi.
-2. CHỈ ĐIỀU CHỈNH CHÍNH XÁC những điểm, câu chữ, mã cổ phiếu, mốc điểm số hoặc thông điệp mà người dùng yêu cầu.
-3. TUYỆT ĐỐI KHÔNG làm mất các thẻ KPI, FAQ Accordion, Ticker badges hoặc bảng Infographic nếu người dùng không yêu cầu xóa.
-4. Đảm bảo dữ liệu sau khi sửa ăn khớp logic, mượt mà và chuẩn xác 100%.
+0. BẮT BUỘC BẢO TOÀN TRỌN VẸN TOÀN BỘ CẤU TRÚC VÀ CÁC PHẦN CỦA BÀI VIẾT:
+   - TUYỆT ĐỐI KHÔNG ĐƯỢC CẮT BỎ, RÚT GỌN HOẶC LÀM MẤT BẤT KỲ MỤC NÀO (Phần 1, Phần 2, Phần 3, Bảng số liệu, Chiến lược...).
+   - BẮT BUỘC giữ nguyên vẹn toàn bộ các đoạn văn và cấu trúc phân mục <h2>, <h3> đã có trong bài viết hiện tại.
+   - CHỈ ĐIỀU CHỈNH CHÍNH XÁC những điểm, câu chữ, mã cổ phiếu, mốc điểm số hoặc thông điệp mà người dùng yêu cầu.
+1. NGUYÊN TẮC BẮT BUỘC VỀ THANH KHOẢN / GIÁ TRỊ GIAO DỊCH:
+   - BẮT BUỘC luôn luôn lấy TỔNG GIÁ TRỊ GIAO DỊCH TOÀN SÀN HOSE (Bao gồm CẢ giá trị Khớp lệnh + Thỏa thuận, ví dụ phiên 27/11 là 11.269 tỷ đồng ~ 11.200 - 11.300 tỷ đồng, TUYỆT ĐỐI KHÔNG chỉ lấy riêng giá trị khớp lệnh ~9.200 tỷ đồng). Thẻ KPI "Thanh khoản HOSE", bảng số liệu và các đoạn văn phân tích thanh khoản BẮT BUỘC ghi rõ con số Tổng giá trị giao dịch này.
+2. QUY TẮC FAQ (CHỐNG TRÙNG LẶP): TUYỆT ĐỐI KHÔNG viết phần Hỏi - Đáp (FAQ) hoặc tiêu đề 'Câu hỏi thường gặp' bên trong 'htmlContent'. Tất cả các câu hỏi và câu trả lời FAQ CHỈ ĐƯỢC PHÉP nằm trong mảng 'faqs' (chuẩn 3 câu hỏi thực tế). Website sẽ tự động tạo Accordion FAQ chuyên nghiệp ở cuối bài từ mảng này.
+3. QUY TẮC KPI CARDS (BẮT BUỘC 4 THẺ CHUẨN XÁC): kpiCards BẮT BUỘC trả về đúng 4 thẻ với nhãn rõ ràng:
+   - "VN-Index" (Ví dụ: "1.687,45 điểm (-0,57%)")
+   - "Thanh khoản HOSE" (Ví dụ: "16.091 tỷ đồng")
+   - "Khối ngoại (HOSE)" (Ví dụ: "-5.674,9 tỷ đồng")
+   - "Độ rộng thị trường" (Ví dụ: "87 Tăng / 241 Giảm")
+   TUYỆT ĐỐI KHÔNG đặt nhãn là 'Chỉ số' hay để trống nhãn!
+4. NỘI DUNG htmlContent: CHỈ chứa phần nội dung thân bài viết (các thẻ <p>, <h2>, <h3>, <blockquote>, bảng số liệu, ticker-badge). TUYỆT ĐỐI KHÔNG chứa: KPI cards, Executive Summary (key-takeaways), Mục lục (seo-toc-container), FAQ Accordion, và Nút chia sẻ (social-share-container).
+5. Đảm bảo dữ liệu sau khi sửa ăn khớp logic, mượt mà và chuẩn xác 100%.
+6. ${VI_YMYL_EDITORIAL_RULES}
+(Lưu ý: Áp dụng cho các đoạn sửa mới/bổ sung theo yêu cầu người dùng; bảo toàn các mục còn lại.)
 
 Trả về ĐÚNG 1 chuỗi JSON hợp lệ duy nhất:
 {
@@ -85,15 +111,17 @@ Trả về ĐÚNG 1 chuỗi JSON hợp lệ duy nhất:
     "<strong>Tiêu điểm 2:</strong> ..."
   ],
   "kpiCards": [
-    {"label": "Chỉ Số VN-Index", "val": "..."},
-    {"label": "Thanh Khoản HOSE", "val": "..."}
+    {"label": "VN-Index", "val": "..."},
+    {"label": "Thanh khoản HOSE", "val": "..."},
+    {"label": "Khối ngoại (HOSE)", "val": "..."},
+    {"label": "Độ rộng thị trường", "val": "..."}
   ],
   "faqs": [
     {"question": "Câu hỏi 1?", "answer": "..."},
     {"question": "Câu hỏi 2?", "answer": "..."},
     {"question": "Câu hỏi 3?", "answer": "..."}
   ],
-  "htmlContent": "Toàn bộ nội dung HTML bài viết sau khi đã hiệu chỉnh chính xác các chi tiết theo yêu cầu...",
+  "htmlContent": "Toàn bộ nội dung HTML thân bài viết sau khi đã hiệu chỉnh (KHÔNG chứa FAQ, KHÔNG chứa KPI cards)...",
   "imageSearchQuery": "bull market modern finance architecture",
   "imageAlt": "Mô tả ảnh phù hợp",
   "imageCaption": "Chú thích sâu dưới ảnh bìa"
@@ -118,6 +146,8 @@ QUY TẮC BẮT BUỘC VỀ VĂN PHONG & CHUYÊN MÔN:
 BẮT BUỘC SỬ DỤNG GOOGLE SEARCH ĐỂ LẤY DỮ LIỆU CHÍNH XÁC 100% CỦA PHIÊN GẦN NHẤT TÍNH ĐẾN SÁNG HÔM NAY ${today}:
 - Điểm số VN-Index, HNX-Index, VN30 chốt phiên, số điểm tăng/giảm và tỷ lệ % tăng/giảm.
 - Khối lượng cổ phiếu và giá trị giao dịch (tỷ đồng) trên sàn HOSE và toàn thị trường.
+- NGUYÊN TẮC BẮT BUỘC VỀ THANH KHOẢN / GIÁ TRỊ GIAO DỊCH:
+  BẮT BUỘC luôn luôn lấy TỔNG GIÁ TRỊ GIAO DỊCH TOÀN SÀN HOSE (Bao gồm CẢ giá trị Khớp lệnh + Thỏa thuận, ví dụ đối với phiên 27/11/2026 là 11.269 tỷ đồng ~ 11.200 - 11.300 tỷ đồng, TUYỆT ĐỐI KHÔNG chỉ lấy riêng giá trị khớp lệnh ~9.200 tỷ đồng). Thẻ KPI "Thanh khoản HOSE", bảng số liệu và các đoạn văn phân tích thanh khoản BẮT BUỘC ghi rõ con số Tổng giá trị giao dịch này.
 - Giao dịch Khối ngoại: Giá trị Mua ròng hoặc Bán ròng (tỷ đồng) trên HOSE, danh sách các mã cổ phiếu được khối ngoại gom ròng mạnh nhất (kèm mã và số tỷ đồng) và xả ròng mạnh nhất (kèm mã và số tỷ đồng).
 - Tỷ giá USD/VND bán ra của Vietcombank.
 
@@ -170,14 +200,16 @@ TIÊU CHUẨN CẤU TRÚC BÀI VIẾT (BẮT BUỘC 4 PHẦN CHÍNH DẠNG BÀI 
 
 7. THẺ SỐ LIỆU ĐỊNH LƯỢNG (kpiCards - BẮT BUỘC 4 THẺ):
    [
-     {"label": "Chỉ số VN-Index", "val": "[Điểm số] ([+/- %])"},
+     {"label": "VN-Index", "val": "[Điểm số] ([+/- %])"},
      {"label": "Thanh khoản HOSE", "val": "[Giá trị tỷ]"},
-     {"label": "Khối ngoại HOSE", "val": "[Mua/Bán ròng +/- tỷ]"},
-     {"label": "Tỷ giá bán VCB", "val": "[Tỷ giá VND] (ví dụ: 25.840 VND)"}
+     {"label": "Khối ngoại (HOSE)", "val": "[Mua/Bán ròng +/- tỷ]"},
+     {"label": "Độ rộng thị trường", "val": "[X mã tăng / Y mã giảm]"}
    ]
+   TUYỆT ĐỐI KHÔNG đặt label là 'Chỉ số' hay để trống nhãn.
 
 8. BỘ 3 CÂU HỎI THƯỜNG GẶP (faqs - BẮT BUỘC 3 CÂU HỎI CHUẨN SCHEMA FAQPAGES):
    - 3 câu hỏi thực tế bám sát diễn biến và kịch bản phiên hôm nay.
+   - BẮT BUỘC VỀ FAQ: TUYỆT ĐỐI KHÔNG viết phần FAQ hay tiêu đề 'Câu hỏi thường gặp' vào trong 'htmlContent'. Tất cả các câu hỏi và câu trả lời FAQ CHỈ ĐƯỢC PHÉP nằm trong mảng 'faqs' của JSON. Website sẽ tự động tạo Accordion FAQ ở cuối bài.
 
 9. QUY TẮC MÃ CỔ PHIẾU VN30:
    - CHỈ GẮN LINK CHO 30 MÃ VN30 & TOP DATA HUB (ACB, BID, BSR, CTG, FPT, GAS, GVR, HDB, HPG, LPB, MBB, MCH, MSN, MWG, SAB, SHB, SSB, SSI, STB, TCB, TCX, VCB, VHM, VIB, VIC, VJC, VNM, VPB, VPL, VRE).
@@ -189,6 +221,8 @@ TIÊU CHUẨN CẤU TRÚC BÀI VIẾT (BẮT BUỘC 4 PHẦN CHÍNH DẠNG BÀI 
    - Tên sàn giao dịch: Dùng từ viết tắt ngắn gọn chuẩn mực như HOSE, HNX (TUYỆT ĐỐI TRÁNH viết rườm rà "Sở Giao dịch Chứng khoán TP.HCM (HOSE)").
    - Câu mở đầu đoạn 1: Mở bài tự nhiên, linh hoạt văn phong (ví dụ: "Thị trường tiếp tục...", "Hôm nay thị trường...", "Sau áp lực bán..."), TUYỆT ĐỐI TRÁNH rập khuôn lặp đi lặp lại cụm từ "Nhận định thị trường chứng khoán Việt Nam" ở đầu mỗi ngày.
    - Tuyệt đối không xuất ký tự escape \n hay \n\n bên ngoài thẻ HTML.
+
+${VI_YMYL_EDITORIAL_RULES}
 
 QUY TẮC TIÊU ĐỀ & URL SLUG (BẮT BUỘC):
 1. TIÊU ĐỀ BÀI VIẾT (title):
@@ -287,6 +321,8 @@ TIÊU CHUẨN NỘI DUNG CHUYÊN NGHIỆP:
 8. TIÊU CHUẨN ẢNH BÌA:
    - imageSearchQuery: 3-6 từ tiếng Anh mang tính biểu trưng (ví dụ: "modern finance office workspace", "bull market bronze sculpture", "skyscrapers financial district").
 
+${VI_YMYL_EDITORIAL_RULES}
+
 QUY TẮC ĐỊNH DẠNG JSON ĐẦU RA BẮT BUỘC (CRITICAL):
 - BẮT BUỘC ĐẦU RA LÀ 1 CHUỖI JSON HỢP LỆ DUY NHẤT bọc trong thẻ json chuẩn. TUYỆT ĐỐI KHÔNG viết bất kỳ câu chữ nào bên ngoài khối JSON.
 - NGUYÊN TẮC PHÂN MỤC: TUYỆT ĐỐI KHÔNG dùng dấu gạch ngang phân cách thô '---' giữa các phần để tránh tạo khoảng trắng khổng lồ; phân chia bài viết mạch lạc bằng các thẻ <h2> và <h3>.
@@ -304,10 +340,10 @@ Trả về ĐÚNG 1 chuỗi JSON hợp lệ duy nhất:
     "<strong>Tiêu điểm 1:</strong> Ý điểm tin phiên giao dịch...",
     "<strong>Tiêu điểm 2:</strong> Ý điểm tin phiên giao dịch..."
   ],
-  "kpiCards": [
-    {"label": "Chỉ Số VN-Index", "val": "1,850.25 đ"},
-    {"label": "P/E Thị Trường", "val": "13.8x"}
-  ],
+  "kpiCards": ${category === 'market' ? `[
+    {"label": "VN-Index", "val": "1,650.25 đ"},
+    {"label": "Thanh khoản HOSE", "val": "15.000 tỷ"}
+  ]` : `null`},
   "faqs": [
     {"question": "Câu hỏi thường gặp 1?", "answer": "Câu trả lời ngắn gọn 2-3 câu..."},
     {"question": "Câu hỏi thường gặp 2?", "answer": "Câu trả lời ngắn gọn 2-3 câu..."},
@@ -330,8 +366,11 @@ const geminiPayload = {
     }
   ],
   generationConfig: {
-    temperature: mode === 'manual' ? 0.2 : 0.4,
-    maxOutputTokens: 8192
+    temperature: mode === 'manual' ? 0.2 : (mode === 'refine' ? 0.3 : 0.4),
+    maxOutputTokens: 16384,
+    thinkingConfig: {
+      thinkingBudget: 2048
+    }
   }
 };
 
