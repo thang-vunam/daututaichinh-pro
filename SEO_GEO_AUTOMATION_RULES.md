@@ -135,3 +135,8 @@ Mọi bài viết sinh ra (từ AI Dashboard hoặc n8n) **BẮT BUỘC** tích 
 - **Mở bài Answer-First & Thuật ngữ chuẩn:** Đoạn mở đầu đi thẳng vào kết quả/luận điểm chính trong 40–60 từ đầu; cấm viết `chỉ số <Mã CP>` (phải viết `cổ phiếu <Mã CP>`); không lặp công thức `"Trong bối cảnh..."` ở các thẻ `<h2>`.
 - **Giao diện `.article-meta` đồng nhất toàn site:** Mọi bài viết dùng **SVG inline nét mảnh** (`width="14" height="14"`) theo đúng thứ tự: `Tác giả: Vũ Thắng` · `Đăng ngày: DD/MM/YYYY` · `Chuyên mục: ...`.
 - **Tín hiệu YMYL & Tối ưu tốc độ:** Mọi bài viết có `datePublished` + `dateModified` trong `Article` JSON-LD, hộp **Miễn trừ trách nhiệm đầu tư (YMYL)**, liên kết chân trang tới `/gioi-thieu/`, `/chinh-sach-bao-mat/`, `/mien-tru-trach-nhiem/`, ảnh cover có `width`/`height` tối ưu dung lượng `< 150 KB`, sidebar 4 bài liên quan render tĩnh sẵn, và thuộc tính `defer` cho script footer.
+
+### 2.15. Nguyên Tắc Kiểm Thử Âm – Dương (Positive & Negative QA Standard)
+- **Kiểm thử Dương:** Xác minh thành phần vừa tạo/sửa chạy đúng cả logic lẫn hiển thị.
+- **Kiểm thử Âm (Phủ định toàn bộ `blog/` & `market/`):** Trước mỗi lần hoàn tất batch update, chạy quét phủ định toàn bộ danh sách file để phát hiện sớm mọi trang template cũ bị lọt lưới (`no_sidebar`, `no_article_layout`, `no_article_meta`, `no_vis_author`, `meta_before_H1`, `img HTTP != 200`, `JSON-LD invalid`, `fa-* without FontAwesome CDN`, `\n` text leak).
+- **Playwright E2E Checklist:** Bắt buộc xác minh đồng thời Header/Breadcrumb (không bị thanh ticker che ở `y=0`), `<h1>`, `.article-meta`, ảnh cover `naturalWidth > 0`, `<aside class="article-sidebar">` (*Bài viết cùng chủ đề*), Footer YMYL và không tràn ngang trên Mobile `390x844`.
