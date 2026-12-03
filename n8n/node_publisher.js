@@ -229,7 +229,8 @@ try {
         }
       }
       if (closeIdx !== -1) {
-        const newCatHtml = catPageHtml.substring(0, startIdx) + gridHtml + catPageHtml.substring(closeIdx);
+        let newCatHtml = catPageHtml.substring(0, startIdx) + gridHtml + catPageHtml.substring(closeIdx);
+        newCatHtml = newCatHtml.replace(/(<div id="search-result-count"[^>]*>)[^<]*(<\/div>)/i, `$1Tổng cộng: ${sortedCat.length} bài viết$2`);
         await ghRequest(`${category}/index.html`, 'PUT', {
           message: `Auto Catalog Page Sync: ${category}/index.html (${sortedCat.length} articles)`,
           content: Buffer.from(newCatHtml, 'utf-8').toString('base64'),

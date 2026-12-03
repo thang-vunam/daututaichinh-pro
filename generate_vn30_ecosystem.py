@@ -271,7 +271,7 @@ def generate_stock_html(s):
     .pseo-container {{
       max-width: 1080px;
       margin: 0 auto;
-      padding: 125px 20px 80px;
+      padding: 118px 20px 28px;
       color: #e2e8f0;
     }}
     .breadcrumbs {{
@@ -421,7 +421,8 @@ def generate_stock_html(s):
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
       gap: 28px;
-      margin-bottom: 35px;
+      align-items: start;
+      margin-bottom: 28px;
     }}
     @media (max-width: 900px) {{
       .content-grid {{

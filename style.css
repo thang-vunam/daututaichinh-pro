@@ -114,7 +114,7 @@ main {
 
 /* ================= HERO ================= */
 .hero {
-  padding: 45px 0 35px 0;
+  padding: 60px 0 32px 0;
 }
 
 .hero-grid {
@@ -175,7 +175,7 @@ main {
 
 /* ================= SECTION ================= */
 .section {
-  padding: 45px 0;
+  padding: 32px 0;
 }
 
 .section-alt {
@@ -693,7 +693,7 @@ main {
 /* ================= ARTICLE PAGE 2-COLUMN LAYOUT & SIDEBAR ================= */
 .article-container {
   max-width: 1200px;
-  margin: 110px auto 40px; /* Offset to clear fixed header */
+  margin: 102px auto 20px; /* Offset to clear fixed header */
   padding: 0 24px;
 }
 
@@ -1951,4 +1951,22 @@ blockquote p {
 .footer-ymyl-links a:hover {
   text-decoration: underline !important;
   color: #bfdbfe !important;
+}
+
+/* Breadcrumb Single-Line Polish */
+@media (min-width: 769px) {
+  .breadcrumb-list {
+    flex-wrap: nowrap !important;
+  }
+  .breadcrumb-item {
+    flex-shrink: 0;
+  }
+  .breadcrumb-item.active {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block !important;
+  }
 }
