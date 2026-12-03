@@ -117,9 +117,12 @@ Mọi bài viết sinh ra (từ AI Dashboard hoặc n8n) **BẮT BUỘC** tích 
   <a href="/co-phieu/" style="color:#fbbf24; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); border-radius:6px; padding:4px 10px; font-weight:600; text-decoration:none; transition:all 0.2s;"><i class="fa-solid fa-chart-line"></i> Data Hub</a>
   ```
 
-### 2.13. Quy Chuẩn Metadata Đầu Bài Viết (Clean Meta Bar)
-- **Thông tin giữ lại:** Chỉ hiển thị 2 trường cốt lõi là **📅 Đăng ngày: DD/MM/YYYY** và **📁 Chuyên mục: Thị trường / Bài viết**.
-- **Loại bỏ vĩnh viễn:** KHÔNG hiển thị mục tác giả mặc định `👤 Ban Phân tích daututaichinh.pro` để thanh thông tin thoáng đãng, tập trung trực tiếp vào nội dung.
+### 2.13. Quy Chuẩn Tác Giả & Metadata Đầu Bài Viết (YMYL E-E-A-T Author Standard)
+- **Tác giả chuẩn duy nhất:** Mọi bài viết trên `daututaichinh.pro` (từ AI Dashboard, n8n Automation và bài biên tập thủ công) **BẮT BUỘC** ghi nhận tác giả cá nhân là **Vũ Thắng** nhằm đáp ứng chuẩn Google YMYL E-E-A-T:
+  - **Hiển thị trong `.article-meta`:** `📅 Đăng ngày: DD/MM/YYYY`, `📁 Chuyên mục: Thị trường / Bài viết` và **`Tác giả: <strong>Vũ Thắng</strong>`**.
+  - **Thẻ `<meta>` trong `<head>`:** `<meta name="author" content="Vũ Thắng" />`.
+  - **Schema.org JSON-LD `Article.author`:** `{"@type": "Person", "name": "Vũ Thắng", "url": "https://www.daututaichinh.pro/"}`.
+- **Cấm sử dụng tên cũ / tên tổ chức cho `author`:** Không dùng `"Vũ Nam Thắng"`, `"Ban Phân tích daututaichinh.pro"` hay `"@type": "Organization"` cho trường `Article.author`.
 
 ## 3. Trạng Thái Hệ Thống Tự Động Hóa (Đã kích hoạt trên Live Production)
 - **AI Dashboard (`AI-Dashboard.html`):** Đã tích hợp quy trình 5 bước tự động, bộ lọc `formatSentenceCase()`, FAQ Studio tương tác AI và chuẩn hóa khoảng cách/blockquote trắng.

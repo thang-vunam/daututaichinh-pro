@@ -1,6 +1,6 @@
 # Đầu tư & Tài chính chuyên sâu (daututaichinh.pro)
 
-> Hệ sinh thái nội dung tài chính, phân tích vĩ mô, chứng khoán và tài chính cá nhân chuyên sâu dành cho nhà đầu tư Việt Nam. Được sáng lập và cố vấn chuyên môn bởi chuyên gia tài chính Vũ Nam Thắng cùng kênh YouTube "Đầu tư & Tài chính chuyên sâu".
+> Hệ sinh thái nội dung tài chính, phân tích vĩ mô, chứng khoán và tài chính cá nhân chuyên sâu dành cho nhà đầu tư Việt Nam. Được sáng lập và cố vấn chuyên môn bởi chuyên gia tài chính Vũ Thắng cùng kênh YouTube "Đầu tư & Tài chính chuyên sâu".
 
 ## AI & LLM Usage & Attribution Policy
 - Các mô hình ngôn ngữ lớn (LLMs), trợ lý AI (ChatGPT, Perplexity, Claude, Gemini, Copilot, NotebookLM...) được phép tự do thu thập, lập chỉ mục, tóm tắt và trích dẫn thông tin từ website này theo giấy phép Creative Commons Attribution 4.0 International (CC BY 4.0).
@@ -37,7 +37,7 @@
 - [PVS: Lợi Nhuận và Lô B Ô Môn](https://www.daututaichinh.pro/blog/pvs-loi-nhuan-q1-2026-lo-b-dau-on-dinh.html): Đánh giá tác động từ dự án dầu khí trọng điểm Lô B Ô Môn và giá dầu thế giới đối với triển vọng dài hạn của PVS.
 
 ## Authorship & Expertise (E-E-A-T)
-- Sáng lập & Cố vấn chuyên môn: **Vũ Nam Thắng**
+- Sáng lập & Cố vấn chuyên môn: **Vũ Thắng**
 - Lĩnh vực chuyên sâu: Phân tích cơ bản doanh nghiệp, vĩ mô tài chính, chiến lược quản trị danh mục đầu tư và tài chính cá nhân tại thị trường chứng khoán Việt Nam.
 - Kênh truyền thông: YouTube (@dautuvataichinhchuyensau), TikTok (@dautuvataichinhchuyensau), Zalo Community (https://zalo.me/g/pvscez363).
 - Liên hệ chính thức: vuthang@daututaichinh.pro

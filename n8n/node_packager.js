@@ -792,9 +792,9 @@ const articleSchema = {
   "datePublished": dateIso,
   "mainEntityOfPage": canonicalUrl,
   "author": {
-    "@type": "Organization",
-    "name": "Đầu tư & Tài chính chuyên sâu",
-    "url": "https://www.daututaichinh.pro"
+    "@type": "Person",
+    "name": "Vũ Thắng",
+    "url": "https://www.daututaichinh.pro/"
   },
   "publisher": {
     "@type": "Organization",
@@ -841,6 +841,7 @@ const fullHtml = `<!DOCTYPE html>
   <meta name="referrer" content="no-referrer" />
   <title>${title} | daututaichinh.pro</title>
   <meta name="description" content="${metaDesc}">
+  <meta name="author" content="Vũ Thắng" />
   <meta name="article-category" content="${category}">
   <meta name="article-slug" content="${slug}">
   <link rel="canonical" href="${canonicalUrl}" />
@@ -1013,6 +1014,7 @@ ${faqSchemaTag}
         <div class="article-meta">
           <span class="meta-item"><i class="fa-regular fa-calendar"></i> Đăng ngày: ${dateDisplay}</span>
           <span class="meta-item"><i class="fa-regular fa-folder"></i> Chuyên mục: <a href="/${category}/">${categoryName}</a></span>
+          <span class="meta-item"><i class="fa-regular fa-user"></i> Tác giả: <strong>Vũ Thắng</strong></span>
         </div>
 
         <figure class="article-cover-figure" style="margin: 25px 0;">
