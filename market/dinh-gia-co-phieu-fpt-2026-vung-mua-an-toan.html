@@ -152,7 +152,7 @@ main.article-container { margin-top: 128px !important; }
 
 /* Article Cover */
 .article-cover-figure { margin: 0 0 35px 0; width: 100%; }
-.article-cover-figure img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.4); display: block; border: 1px solid rgba(255,255,255,0.08); }
+.article-cover-figure img { width: 100%; height: auto !important; aspect-ratio: 16/9; object-fit: cover; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.4); display: block; border: 1px solid rgba(255,255,255,0.08); }
 .article-cover-caption { margin-top: 10px; font-size: 0.85rem; color: #94a3b8; text-align: center; font-style: italic; }
 
 /* gSEO BLUF Box */
@@ -202,8 +202,8 @@ tr:hover td { background: rgba(245, 158, 11, 0.05); }
 
 /* Responsive */
 @media (max-width: 768px) {
-  .ticker-bar-container { top: 64px !important; }
-  main.article-container { margin-top: 120px !important; }
+  .ticker-bar-container { display: none !important; }
+  main.article-container { margin-top: 125px !important; }
   .calc-result-box { flex-direction: column; align-items: flex-start; gap: 8px; }
   .gseo-metrics-grid { grid-template-columns: repeat(2, 1fr); }
 }

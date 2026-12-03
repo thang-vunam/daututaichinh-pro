@@ -1952,6 +1952,9 @@ blockquote p {
   text-decoration: underline !important;
   color: #bfdbfe !important;
 }
+.article-cover-figure img {
+  height: auto;
+}
 
 /* Breadcrumb Single-Line Polish */
 @media (min-width: 769px) {
