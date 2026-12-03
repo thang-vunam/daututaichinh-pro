@@ -127,3 +127,11 @@ Mọi bài viết sinh ra (từ AI Dashboard hoặc n8n) **BẮT BUỘC** tích 
 ## 3. Trạng Thái Hệ Thống Tự Động Hóa (Đã kích hoạt trên Live Production)
 - **AI Dashboard (`AI-Dashboard.html`):** Đã tích hợp quy trình 5 bước tự động, bộ lọc `formatSentenceCase()`, FAQ Studio tương tác AI và chuẩn hóa khoảng cách/blockquote trắng.
 - **n8n Automation (`n8n.kotaduck.cc` - ID: `I1s1oP386rgDTF0F`):** Gemini Prompt, HTML Packager và Schema Engine đã được đồng bộ 100% tự động sinh FAQ theo nội dung bài viết, chuẩn hóa Sentence Case và định dạng giao diện đồng bộ.
+
+### 2.14. Quy Chuẩn SEO On-page, E-E-A-T, Hình Ảnh & Static UI (Đồng Bộ Từ 03/12/2026)
+- **Độ dài `<title>` & `<meta name="description">`:**
+  - `<title>` bắt buộc **≤ 60 ký tự** (Sentence Case, chứa từ khóa/điểm nhấn chính).
+  - `<meta name="description">` bắt buộc **140–160 ký tự** chứa số liệu thực tế; tuyệt đối không dùng câu kết thúc chung chung.
+- **Mở bài Answer-First & Thuật ngữ chuẩn:** Đoạn mở đầu đi thẳng vào kết quả/luận điểm chính trong 40–60 từ đầu; cấm viết `chỉ số <Mã CP>` (phải viết `cổ phiếu <Mã CP>`); không lặp công thức `"Trong bối cảnh..."` ở các thẻ `<h2>`.
+- **Giao diện `.article-meta` đồng nhất toàn site:** Mọi bài viết dùng **SVG inline nét mảnh** (`width="14" height="14"`) theo đúng thứ tự: `Tác giả: Vũ Thắng` · `Đăng ngày: DD/MM/YYYY` · `Chuyên mục: ...`.
+- **Tín hiệu YMYL & Tối ưu tốc độ:** Mọi bài viết có `datePublished` + `dateModified` trong `Article` JSON-LD, hộp **Miễn trừ trách nhiệm đầu tư (YMYL)**, liên kết chân trang tới `/gioi-thieu/`, `/chinh-sach-bao-mat/`, `/mien-tru-trach-nhiem/`, ảnh cover có `width`/`height` tối ưu dung lượng `< 150 KB`, sidebar 4 bài liên quan render tĩnh sẵn, và thuộc tính `defer` cho script footer.

@@ -1927,3 +1927,28 @@ blockquote p {
   color: inherit !important;
   text-decoration: none !important;
 }
+
+
+/* YMYL & Meta Icon Unified Utilities */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.meta-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: #94a3b8;
+  vertical-align: -2px;
+}
+.footer-ymyl-links a:hover {
+  text-decoration: underline !important;
+  color: #bfdbfe !important;
+}

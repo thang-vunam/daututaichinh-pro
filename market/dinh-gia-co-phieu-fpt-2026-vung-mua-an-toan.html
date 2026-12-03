@@ -502,8 +502,19 @@ tr:hover td { background: rgba(245, 158, 11, 0.05); }
   </article>
 </main>
 
-<footer class="footer" style="background:#070d19; border-top:1px solid rgba(255,255,255,0.08); padding:30px 0; text-align:center;">
-  <div class="container"><p style="color:#94a3b8; margin:0;">© 2026 daututaichinh.pro — Hệ sinh thái nội dung tài chính chuyên sâu</p></div>
+<footer class="footer">
+  <div class="container">
+    <p style="margin-bottom:8px; color:#94a3b8;">© <span id="year">2026</span> <strong>daututaichinh.pro</strong> — Hệ sinh thái Phân tích Đầu tư &amp; Tài chính chuyên sâu · Tác giả: <strong>Vũ Thắng</strong></p>
+    <p class="footer-ymyl-links" style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px; font-size:0.86rem; color:#94a3b8; margin:0;">
+      <a href="/gioi-thieu/" style="color:#93c5fd; text-decoration:none;">Giới thiệu &amp; Tác giả</a>
+      <span aria-hidden="true">·</span>
+      <a href="/chinh-sach-bao-mat/" style="color:#93c5fd; text-decoration:none;">Chính sách bảo mật</a>
+      <span aria-hidden="true">·</span>
+      <a href="/mien-tru-trach-nhiem/" style="color:#93c5fd; text-decoration:none;">Miễn trừ trách nhiệm</a>
+      <span aria-hidden="true">·</span>
+      <a href="/vip.html" style="color:#fbbf24; text-decoration:none;">Tín hiệu Real-time</a>
+    </p>
+  </div>
 </footer>
 
 <script>
@@ -522,7 +533,7 @@ function toggleFaq(el) {
   item.classList.toggle('active');
 }
 </script>
-<script src="../lead-form.js"></script>
+<script src="../lead-form.js" defer></script>
 <script src="../chatbot.js"></script>
 </body>
 </html>

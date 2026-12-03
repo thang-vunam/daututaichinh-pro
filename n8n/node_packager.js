@@ -224,17 +224,13 @@ const photoBank = [
   { id: 'photo-1504384308090-c894fdcc538d', sentiment: 'neutral', tags: ['công sở', 'họp chiến lược', 'quản trị danh mục', 'tổ chức', 'quỹ đầu tư', 'khối ngoại'] },
   { id: 'photo-1560520653-9e0e4c89eb11', sentiment: 'neutral', tags: ['bất động sản', 'nhà đất', 'dự án', 'ngân hàng', 'thế chấp', 'tín dụng'] },
   { id: 'photo-1574607383476-f517f260d30b', sentiment: 'neutral', tags: ['vàng', 'ngoại hối', 'tỷ giá', 'usd', 'vcb', 'tiền gửi', 'lãi suất'] },
-  { id: 'photo-1473496169904-658ba7c44d8a', sentiment: 'neutral', tags: ['tầm nhìn', 'chiến lược', 'kinh tế vĩ mô', 'chính sách', 'ngân hàng nhà nước', 'sbv'] },
-
   // PHÂN HÓA / GIẰNG CO / TÍCH LŨY / CÂN BẰNG CUNG CẦU
   { id: 'photo-1518458028785-8fbcd101ebb9', sentiment: 'neutral', tags: ['phân hóa', 'giằng co', 'cán cân', 'thận trọng', 'tích lũy', 'sideway', 'thăm dò', 'cung cầu'] },
   { id: 'photo-1512453979798-5ea266f8880c', sentiment: 'neutral', tags: ['landmark', 'thành phố', 'trung tâm tài chính', 'thị trường', 'kinh tế việt nam', 'hồ chí minh'] },
   { id: 'photo-1529400971008-f566de0e6dfc', sentiment: 'neutral', tags: ['bàn làm việc', 'báo cáo', 'nghiên cứu', 'tài liệu', 'phân tích cơ bản', 'bctc'] },
 
   // BEARISH / GIẢM ĐIỂM / BÁN THÁO / ĐIỀU CHỈNH / RỦI RO / THẬN TRỌNG
-  { id: 'photo-1640340434855-6084b1f4901c', sentiment: 'bearish', tags: ['thủng đáy', 'đỏ lửa', 'rung lắc', 'thủng mốc', 'thận trọng', 'bear', 'crash', 'nến đỏ', 'candlestick', 'chart', 'kỹ thuật', 'giảm điểm'] },
   { id: 'photo-1689732888407-310424e3a372', sentiment: 'bearish', tags: ['thủng hỗ trợ', 'gãy nền', 'bán tháo', 'áp lực bán', 'chìm sâu', 'sụt giảm', 'chart', 'downtrend'] },
-  { id: 'photo-1643962579371-ba03eec77f87', sentiment: 'bearish', tags: ['lao dốc', 'rơi', 'sóng giảm', 'rủi ro', 'selloff', 'bán tháo', 'khối ngoại bán'] },
   { id: 'photo-1590283603385-17ffb3a7f29f', sentiment: 'bearish', tags: ['chart', 'phân tích', 'áp lực', 'hạ tỷ trọng', 'selloff', 'bán tháo'] },
   { id: 'photo-1526304640581-d334cdbbf45e', sentiment: 'bearish', tags: ['dòng tiền', 'rút vốn', 'khối ngoại', 'bán ròng', 'outflow', 'thâm hụt'] },
   { id: 'photo-1507679799987-c73779587ccf', sentiment: 'bearish', tags: ['thận trọng', 'phòng thủ', 'quan sát', 'rủi ro', 'chờ đợi', 'kỷ luật'] }
@@ -348,7 +344,7 @@ function sanitizeInternalLinks(html) {
   const validExactPaths = new Set([
     '/', '/index.html', '/market/', '/market/index.html', 
     '/blog/', '/blog/index.html', '/download/', '/download/index.html',
-    '/vip.html', '/co-phieu/', '/co-phieu/index.html'
+    '/vip.html', '/co-phieu/', '/co-phieu/index.html', '/gioi-thieu/', '/chinh-sach-bao-mat/', '/mien-tru-trach-nhiem/'
   ]);
   
   const vn30Set = new Set([
@@ -689,11 +685,24 @@ ${itemsHtml}
   return { faqHtml, faqSchema };
 }
 
-const title = formatSentenceCase(articleData.title || normalizerData.topic || 'Bản tin phân tích tài chính');
-const slug = (articleData.slug && articleData.slug !== 'tin-thi-truong' && !articleData.slug.includes('tieu-diem') && articleData.slug.length > 8) ? articleData.slug : generateSlug(title, category, normalizerData.todayStr);
 const category = articleData.category || normalizerData.category || 'market';
 const categoryName = category === 'market' ? 'Thị trường' : 'Bài viết';
-const metaDesc = articleData.metaDescription || (title + '. Phân tích xu hướng thị trường tài chính chuyên sâu.');
+const title = formatSentenceCase(articleData.title || normalizerData.topic || 'Bản tin phân tích tài chính');
+function trimToChars(str, maxLen) {
+  if (!str || str.length <= maxLen) return str || '';
+  const cut = str.substring(0, maxLen).trim();
+  const sp = cut.lastIndexOf(' ');
+  return (sp > Math.floor(maxLen * 0.6) ? cut.substring(0, sp) : cut).replace(/[,.:;\-]+$/, '');
+}
+const seoTitle = (title.length + ' | daututaichinh.pro'.length <= 60)
+  ? `${title} | daututaichinh.pro`
+  : trimToChars(title, 60);
+const slug = (articleData.slug && articleData.slug !== 'tin-thi-truong' && !articleData.slug.includes('tieu-diem') && articleData.slug.length > 8) ? articleData.slug : generateSlug(title, category, normalizerData.todayStr);
+let rawMetaDesc = (articleData.metaDescription || articleData.summaryMsg || '').replace(/\s+/g, ' ').trim();
+if (rawMetaDesc.length < 110 && articleData.summaryMsg && !rawMetaDesc.includes(articleData.summaryMsg)) {
+  rawMetaDesc = `${rawMetaDesc}${rawMetaDesc ? ' — ' : ''}${articleData.summaryMsg}`.trim();
+}
+const metaDesc = trimToChars(rawMetaDesc || title, 160);
 const canonicalUrl = `https://www.daututaichinh.pro/${category}/${slug}.html`;
 const dateIso = new Date().toISOString();
 const d = new Date();
@@ -790,6 +799,7 @@ const articleSchema = {
   "description": metaDesc,
   "image": imageUrl,
   "datePublished": dateIso,
+  "dateModified": dateIso,
   "mainEntityOfPage": canonicalUrl,
   "author": {
     "@type": "Person",
@@ -833,13 +843,33 @@ const breadcrumbSchema = {
 
 const faqSchemaTag = faqSchema ? `  <!-- Schema.org FAQPage Structured Data (gSEO Rich Snippets) -->\n  <script type="application/ld+json">\n${JSON.stringify(faqSchema, null, 2)}\n  </script>\n` : '';
 
+
+// Static Related Articles Pre-render (SEO internal link equity without JS dependency)
+let staticRelatedHtml = '';
+try {
+  const catResp = await (typeof n8nHelper === 'function' ? n8nHelper({
+    method: 'GET',
+    url: `https://raw.githubusercontent.com/thang-vunam/daututaichinh-pro/main/${category}/_catalog.json?t=${Date.now()}`,
+    json: true
+  }) : fetch(`https://raw.githubusercontent.com/thang-vunam/daututaichinh-pro/main/${category}/_catalog.json?t=${Date.now()}`).then(r => r.json()));
+  if (Array.isArray(catResp)) {
+    const picks = catResp.filter(it => it.slug && it.slug !== slug && !it.slug.includes('test')).slice(0, 4);
+    if (picks.length > 0) {
+      staticRelatedHtml = picks.map(it => `<a href="/${category}/${it.slug}.html" class="sidebar-link" style="display:block;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);color:#e2e8f0;text-decoration:none;font-size:0.92rem;line-height:1.45;">${it.title}</a>`).join('\n            ');
+    }
+  }
+} catch (e) {}
+if (!staticRelatedHtml) {
+  staticRelatedHtml = '<a href="/market/" class="sidebar-link" style="display:block;padding:8px 0;color:#e2e8f0;text-decoration:none;">📊 Nhận định thị trường chứng khoán</a>\n            <a href="/blog/" class="sidebar-link" style="display:block;padding:8px 0;color:#e2e8f0;text-decoration:none;">📚 Kiến thức đầu tư chuyên sâu</a>\n            <a href="/co-phieu/" class="sidebar-link" style="display:block;padding:8px 0;color:#e2e8f0;text-decoration:none;">💹 Data Hub định giá VN30</a>';
+}
+
 const fullHtml = `<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
-  <title>${title} | daututaichinh.pro</title>
+  <title>${seoTitle}</title>
   <meta name="description" content="${metaDesc}">
   <meta name="author" content="Vũ Thắng" />
   <meta name="article-category" content="${category}">
@@ -978,7 +1008,7 @@ ${faqSchemaTag}
   <header class="top-bar">
     <div class="container nav">
       <a href="/" class="brand">
-        <img src="/logo.png" alt="Đầu tư &amp; Tài chính chuyên sâu" class="brand-logo" />
+        <img src="/logo.png" alt="Đầu tư &amp; Tài chính chuyên sâu" class="brand-logo" width="40" height="40" />
         <div class="brand-text">
           <span class="brand-title">Đầu tư &amp; Tài chính chuyên sâu</span>
           <span class="brand-sub">Hệ sinh thái nội dung tài chính cho người Việt</span>
@@ -988,7 +1018,7 @@ ${faqSchemaTag}
         <a href="/">Trang chủ</a>
         <a href="/market/" class="${category === 'market' ? 'active' : ''}">Thị trường</a>
         <a href="/blog/" class="${category === 'blog' ? 'active' : ''}">Bài viết</a>
-        <a href="/#tai-lieu">Tài liệu</a>
+        <a href="/download/">Tài liệu</a>
         <a href="/co-phieu/" style="color:#fbbf24; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); border-radius:6px; padding:4px 10px; font-weight:600; text-decoration:none; transition:all 0.2s;"><i class="fa-solid fa-chart-line"></i> Data Hub</a>
         <a href="/#contact">Liên hệ</a>
       </nav>
@@ -1012,13 +1042,13 @@ ${faqSchemaTag}
         <h1>${title}</h1>
 
         <div class="article-meta">
-          <span class="meta-item"><i class="fa-regular fa-calendar"></i> Đăng ngày: ${dateDisplay}</span>
-          <span class="meta-item"><i class="fa-regular fa-folder"></i> Chuyên mục: <a href="/${category}/">${categoryName}</a></span>
-          <span class="meta-item"><i class="fa-regular fa-user"></i> Tác giả: <strong>Vũ Thắng</strong></span>
+          <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg> Tác giả: <strong>Vũ Thắng</strong></span>
+          <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" width="14" height="14"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Đăng ngày: ${dateDisplay}</span>
+          <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg> Chuyên mục: <a href="/${category}/">${categoryName}</a></span>
         </div>
 
         <figure class="article-cover-figure" style="margin: 25px 0;">
-          <img src="${imageUrl}" alt="${articleData.imageAlt || title}" fetchpriority="high" loading="eager" decoding="async" style="width:100%; border-radius:12px; max-height:480px; object-fit:cover;">
+          <img src="${imageUrl}" alt="${articleData.imageAlt || title}" fetchpriority="high" loading="eager" decoding="async" width="1200" height="675" style="width:100%; height:auto; border-radius:12px; max-height:480px; object-fit:cover;">
           <figcaption style="font-size:0.85rem; color:#94a3b8; text-align:center; margin-top:8px;">${articleData.imageCaption || title} | <em>Ảnh bởi Unsplash</em></figcaption>
         </figure>
 
@@ -1029,6 +1059,15 @@ ${processedBody}
         </div>
 
 ${faqHtml}
+      <!-- Hộp Miễn trừ trách nhiệm tài chính YMYL -->
+      <div class="ymyl-disclaimer" style="margin: 24px 0; padding: 16px 20px; border-radius: 12px; background: rgba(245, 158, 11, 0.07); border: 1px solid rgba(245, 158, 11, 0.25); color: #cbd5e1; font-size: 0.9rem; line-height: 1.65;">
+        <strong style="color: #fbbf24;">⚠️ Miễn trừ trách nhiệm đầu tư (YMYL):</strong> Bài viết do tác giả <strong>Vũ Thắng</strong> tổng hợp từ dữ liệu giao dịch chính thức và chỉ nhằm mục đích cung cấp thông tin nghiên cứu, không cấu thành khuyến nghị mua/bán chứng khoán. Nhà đầu tư tự chịu trách nhiệm trước mọi quyết định tài chính của mình. Xem thêm tại <a href="/mien-tru-trach-nhiem/" style="color: #93c5fd;">Miễn trừ trách nhiệm</a>.
+      </div>
+      <div style="margin: 24px 0; padding: 24px; border-radius: 12px; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3);">
+        <h3 style="color: #60a5fa; margin-top: 0; margin-bottom: 10px;">👉 Nhận bản tin chiến lược &amp; tài liệu định giá VN30</h3>
+        <p style="margin-bottom: 16px; color: #cbd5e1;">Đăng ký nhận bộ bảng tính định giá cổ phiếu và báo cáo phân tích mới nhất từ tác giả Vũ Thắng.</p>
+        <a href="/download/" id="cta-open-popup-blog" style="display: inline-block; padding: 11px 22px; background: #3b82f6; color: #ffffff; border-radius: 8px; font-weight: 600; text-decoration: none;">📥 Tải tài liệu miễn phí</a>
+      </div>
 
       <!-- Cụm nút chia sẻ mạng xã hội cố định chuẩn UX/UI -->
       <div class="social-share-container" style="margin: 32px 0 20px; padding: 20px 24px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px;">
@@ -1053,7 +1092,7 @@ ${faqHtml}
         <div class="sidebar-widget">
           <h3 class="widget-title">Bài viết cùng chủ đề</h3>
           <div id="related-articles-list" class="sidebar-list">
-            <div class="sidebar-loading">Đang tải bài viết liên quan...</div>
+            ${staticRelatedHtml}
           </div>
         </div>
       </aside>
@@ -1061,11 +1100,22 @@ ${faqHtml}
   </main>
 
   <footer class="footer">
-    <div class="container"><p>© <span>2026</span> daututaichinh.pro</p></div>
+    <div class="container">
+      <p style="margin-bottom:8px; color:#94a3b8;">© <span>2026</span> <strong>daututaichinh.pro</strong> — Hệ sinh thái Phân tích Đầu tư &amp; Tài chính chuyên sâu · Tác giả: <strong>Vũ Thắng</strong></p>
+      <p class="footer-ymyl-links" style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px; font-size:0.86rem; color:#94a3b8; margin:0;">
+        <a href="/gioi-thieu/" style="color:#93c5fd; text-decoration:none;">Giới thiệu &amp; Tác giả</a>
+        <span aria-hidden="true">·</span>
+        <a href="/chinh-sach-bao-mat/" style="color:#93c5fd; text-decoration:none;">Chính sách bảo mật</a>
+        <span aria-hidden="true">·</span>
+        <a href="/mien-tru-trach-nhiem/" style="color:#93c5fd; text-decoration:none;">Miễn trừ trách nhiệm</a>
+        <span aria-hidden="true">·</span>
+        <a href="/vip.html" style="color:#fbbf24; text-decoration:none;">Tín hiệu Real-time</a>
+      </p>
+    </div>
   </footer>
-  <script src="/lead-form.js"></script>
-  <script src="/chatbot.js"></script>
-  <script src="/seo-optimize.js"></script>
+  <script src="/lead-form.js" defer></script>
+  <script src="/chatbot.js" defer></script>
+  <script src="/seo-optimize.js" defer></script>
 </body>
 </html>`;
 

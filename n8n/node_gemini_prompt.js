@@ -17,7 +17,11 @@ const VI_YMYL_EDITORIAL_RULES = `QUY CHUẨN NGÔN NGỮ TIẾNG VIỆT & E-E-A-
    - CẤM lạm dụng từ nối đầu đoạn ("Bên cạnh đó", "Ngoài ra", "Hơn nữa", "Không chỉ... mà còn...") và CẤM lặp 3 tính từ/cụm sáo rỗng liên tiếp ("vô cùng quan trọng", "đóng vai trò then chốt", "không thể phủ nhận").
    - CẤM kết bài rỗng ("Tóm lại đây là lựa chọn tuyệt vời"). Hãy kết bằng nhận định chiến lược hoặc bước hành động cụ thể.
    - Đan xen câu ngắn/dài tự nhiên, thuần Việt; chỉ in đậm (<strong>) đúng thuật ngữ và con số trọng tâm (KHÔNG bôi đậm cả câu, KHÔNG chèn emoji vào giữa văn xuôi hoặc tiêu đề thân bài).
-4. CHUẨN YMYL TÀI CHÍNH: Phân biệt rạch ròi dữ kiện thực tế với kịch bản dự phóng; nêu rõ nguồn chính thức (HOSE, HNX, UBCKNN, SBV, BCTC doanh nghiệp) và ngày tham chiếu; giữ giọng văn chuyên gia khách quan ("chúng tôi – bạn"), không hứa hẹn lợi nhuận.`;
+4. CHUẨN YMYL TÀI CHÍNH: Phân biệt rạch ròi dữ kiện thực tế với kịch bản dự phóng; nêu rõ nguồn chính thức (HOSE, HNX, UBCKNN, SBV, BCTC doanh nghiệp) và ngày tham chiếu; giữ giọng văn chuyên gia khách quan đồng nhất ("chúng tôi – bạn"), không hứa hẹn lợi nhuận.
+5. CHUẨN XÁC THUẬT NGỮ CHỨNG KHOÁN & TIÊU ĐỀ:
+   - TUYỆT ĐỐI KHÔNG viết "chỉ số VCB", "chỉ số FPT"... cho cổ phiếu đơn lẻ; phải viết đúng "cổ phiếu VCB", "cổ phiếu FPT".
+   - KHÔNG lặp lại mở đầu sáo rỗng "Trong bối cảnh..." ở đầu các thẻ <h2>.
+   - SEO Title BẮT BUỘC <= 60 ký tự (súc tích, chứa số liệu/từ khóa chính, Sentence Case); metaDescription BẮT BUỘC đúng 140–160 ký tự và chứa số liệu định lượng thực tế (tuyệt đối không viết câu đuôi chung chung).`;
 
 if (mode === 'manual') {
   useGoogleSearch = false;
@@ -102,7 +106,7 @@ Trả về ĐÚNG 1 chuỗi JSON hợp lệ duy nhất:
 {
   "title": "Tiêu đề sau khi chỉnh sửa (nếu có yêu cầu đổi tiêu đề, hoặc giữ nguyên tiêu đề cũ)",
   "slug": "url-khong-dau-ngan-gon",
-  "metaDescription": "Mô tả SEO tóm lược bài viết từ 130-160 ký tự",
+  "metaDescription": "Mô tả SEO đúng 140-160 ký tự chứa số liệu thực (điểm số VN-Index, thanh khoản, khối ngoại hoặc vùng hỗ trợ), KHÔNG viết câu chung chung",
   "category": "${category}",
   "sapo": "Đoạn dẫn nhập",
   "summaryMsg": "1 câu đúc kết thông điệp trọng tâm",
@@ -239,7 +243,7 @@ Trả về ĐÚNG 1 chuỗi JSON hợp lệ duy nhất:
 {
   "title": "Nhận định thị trường chứng khoán ${today}: [Điểm nhấn cụ thể]",
   "slug": "nhan-dinh-thi-truong-chung-khoan-${today.replace(/\//g, '-')}-[tieu-diem-khong-dau]",
-  "metaDescription": "Mô tả SEO tóm lược bài viết từ 130-160 ký tự",
+  "metaDescription": "Mô tả SEO đúng 140-160 ký tự chứa số liệu thực (điểm số VN-Index, thanh khoản, khối ngoại hoặc vùng hỗ trợ), KHÔNG viết câu chung chung",
   "category": "market",
   "sapo": "",
   "summaryMsg": "1 câu đúc kết thông điệp trọng tâm chiến lược phiên hôm nay",
@@ -330,9 +334,9 @@ QUY TẮC ĐỊNH DẠNG JSON ĐẦU RA BẮT BUỘC (CRITICAL):
 - BỘ CÂU HỎI THƯỜNG GẶP (faqs - TỰ ĐỘNG HÓA 100%): BẮT BUỘC tự động tạo ĐÚNG 3 câu hỏi và câu trả lời thực tế, bám sát các số liệu, nghịch lý và vấn đề cốt lõi nhất của bài viết. TUYỆT ĐỐI KHÔNG tạo câu hỏi chung chung vô thưởng vô phạt.
 Trả về ĐÚNG 1 chuỗi JSON hợp lệ duy nhất:
 {
-  "title": "Tiêu đề chuẩn tài chính, BẮT BUỘC dạng Sentence Case (chỉ viết hoa chữ đầu câu và tên riêng/mã CK như VN-Index, SSI; TUYỆT ĐỐI KHÔNG viết hoa từng chữ). Độ dài 35-55 ký tự khớp 100% nội dung phân tích",
+  "title": "Tiêu đề chuẩn tài chính Sentence Case, TỐI ĐA 58 ký tự (khớp 100% nội dung và chứa từ khóa/điểm nhấn chính)",
   "slug": "url-khong-dau-ngan-gon-chuan-seo",
-  "metaDescription": "Mô tả SEO tóm lược bài viết từ 130-160 ký tự",
+  "metaDescription": "Mô tả SEO đúng 140-160 ký tự chứa số liệu thực (điểm số VN-Index, thanh khoản, khối ngoại hoặc vùng hỗ trợ), KHÔNG viết câu chung chung",
   "category": "${category}",
   "sapo": "1-2 câu dẫn nhập báo chí ấn tượng nếu là chuyên mục blog, hoặc chuỗi rỗng nếu là market",
   "summaryMsg": "1 câu đúc kết thông điệp trọng tâm chiến lược dành cho nhà đầu tư",

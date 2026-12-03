@@ -187,16 +187,16 @@ def generate_stock_html(s):
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Định Giá Cổ Phiếu {ticker} & Dữ Liệu Tài Chính Chi Tiết 2026 | daututaichinh.pro</title>
+  <title>Cổ phiếu {ticker}: Định giá & Dữ liệu 2026 | daututaichinh.pro</title>
   <meta name="description" content="Tra cứu định giá cổ phiếu {ticker} ({name}), chỉ số P/E {pe:.2f}x, P/B {pb:.2f}x, EPS {eps:,}đ chuẩn xác từ sàn {exchange}. Công cụ Mini Calculator định giá trực quan." />
   <meta name="keywords" content="định giá cổ phiếu {ticker}, cổ phiếu {ticker}, chỉ số tài chính {ticker}, P/E {ticker}, P/B {ticker}, BCTC {ticker}, giá mục tiêu {ticker}" />
-  <link rel="canonical" href="https://daututaichinh.pro/co-phieu/{ticker.lower()}.html" />
+  <link rel="canonical" href="https://www.daututaichinh.pro/co-phieu/{ticker.lower()}.html" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Định Giá Cổ Phiếu {ticker} & Dữ Liệu Tài Chính Chi Tiết 2026" />
   <meta property="og:description" content="Tra cứu P/E {pe:.2f}x, P/B {pb:.2f}x, EPS {eps:,}đ và công cụ Mini Calculator định giá cổ phiếu {ticker} theo chuẩn HOSE/VN30." />
-  <meta property="og:url" content="https://daututaichinh.pro/co-phieu/{ticker.lower()}.html" />
+  <meta property="og:url" content="https://www.daututaichinh.pro/co-phieu/{ticker.lower()}.html" />
   <meta property="og:image" content="https://daututaichinh.pro/logo.png" />
   <meta property="og:site_name" content="Đầu tư & Tài chính chuyên sâu" />
 
@@ -222,15 +222,15 @@ def generate_stock_html(s):
         "@type": "BreadcrumbList",
         "itemListElement": [
           {{ "@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://daututaichinh.pro/" }},
-          {{ "@type": "ListItem", "position": 2, "name": "Dữ liệu Cổ phiếu", "item": "https://daututaichinh.pro/co-phieu/" }},
-          {{ "@type": "ListItem", "position": 3, "name": "{ticker}", "item": "https://daututaichinh.pro/co-phieu/{ticker.lower()}.html" }}
+          {{ "@type": "ListItem", "position": 2, "name": "Dữ liệu Cổ phiếu", "item": "https://www.daututaichinh.pro/co-phieu/" }},
+          {{ "@type": "ListItem", "position": 3, "name": "{ticker}", "item": "https://www.daututaichinh.pro/co-phieu/{ticker.lower()}.html" }}
         ]
       }},
       {{
         "@type": "Corporation",
         "name": "{name}",
         "tickerSymbol": "{exchange}:{ticker}",
-        "url": "https://daututaichinh.pro/co-phieu/{ticker.lower()}.html",
+        "url": "https://www.daututaichinh.pro/co-phieu/{ticker.lower()}.html",
         "description": "Doanh nghiệp trụ cột thuộc rổ chỉ số VN30, dẫn đầu ngành {sector} trên thị trường chứng khoán Việt Nam."
       }},
       {{
@@ -826,7 +826,7 @@ def generate_stock_html(s):
           <span class="exchange-badge">{exchange}</span>
           <span class="vn30-badge">VN30</span>
         </div>
-        <h1 class="company-name">{name}</h1>
+        <h1 class="company-name">Cổ phiếu {ticker} — {name}</h1>
         <div class="company-sector">Ngành: {sector} &bull; Vốn hóa: {market_cap}</div>
       </div>
       <div class="live-price-box">

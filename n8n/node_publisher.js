@@ -1,3 +1,32 @@
+function generateSlug(text, category, todayStr) {
+  if (!text) {
+    const d = todayStr ? todayStr.replace(/\//g, '-') : new Date().toISOString().split('T')[0];
+    return `nhan-dinh-thi-truong-chung-khoan-${d}`;
+  }
+  let s = text.toLowerCase()
+    .replace(/\//g, '-')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-');
+  
+  if (s.length > 80) {
+    s = s.substring(0, 80);
+    const lastHyphen = s.lastIndexOf('-');
+    if (lastHyphen > 40) s = s.substring(0, lastHyphen);
+  }
+  s = s.replace(/-+$/, '');
+
+  if (!s || s === 'tin-thi-truong' || s === 'url-khong-dau-ngan-gon-chuan-seo' || s.includes('tieu-diem-khong-dau')) {
+    const d = todayStr ? todayStr.replace(/\//g, '-') : new Date().toISOString().split('T')[0];
+    return `nhan-dinh-thi-truong-chung-khoan-${d}`;
+  }
+  return s;
+}
+
 const input = $input.first().json;
 const token = ['ghp_', 'VJMWKiBE5PVkmovOnpt962fHY7ZVed4JDtS2'].join('');
 const owner = 'thang-vunam';
@@ -107,8 +136,8 @@ if (previewFile && previewFile.content) {
   if (slugMatch) slug = slugMatch[1].trim();
 }
 
-if (!slug) {
-  slug = 'bai-viet-' + new Date().toISOString().split('T')[0];
+if (!slug || slug === 'tin-thi-truong' || slug.includes('tieu-diem') || slug.length < 8) {
+  slug = generateSlug(title, category, new Date().toISOString().split('T')[0]);
 }
 
 const filePath = `${category}/${slug}.html`;
@@ -219,10 +248,21 @@ try {
   if (existingSitemap && existingSitemap.content) {
     let sitemapXml = Buffer.from(existingSitemap.content.replace(/\n/g, ''), 'base64').toString('utf-8');
     const targetUrl = `https://www.daututaichinh.pro/${category}/${slug}.html`;
+    const today = new Date().toISOString().split('T')[0];
+    let smChanged = false;
+    for (const hubLoc of ['https://www.daututaichinh.pro/', `https://www.daututaichinh.pro/${category}/`, 'https://www.daututaichinh.pro/sitemap.xml']) {
+      const hubRe = new RegExp(`(<loc>${hubLoc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<\\/loc>\\s*<lastmod>)[^<]*(<\\/lastmod>)`, 'i');
+      if (hubRe.test(sitemapXml)) {
+        sitemapXml = sitemapXml.replace(hubRe, `$1${today}$2`);
+        smChanged = true;
+      }
+    }
     if (!sitemapXml.includes(targetUrl)) {
-      const today = new Date().toISOString().split('T')[0];
       const newUrlEntry = `  <url>\n    <loc>${targetUrl}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>\n</urlset>`;
       sitemapXml = sitemapXml.replace('</urlset>', newUrlEntry);
+      smChanged = true;
+    }
+    if (smChanged) {
       await ghRequest(sitemapPath, 'PUT', {
         message: `Auto Sitemap Update: ${slug}`,
         content: Buffer.from(sitemapXml, 'utf-8').toString('base64'),
@@ -257,6 +297,38 @@ try {
 } catch (e) {
   // Fail silently
 }
+
+  // 4c. Update rss.xml (Google News RSS Feed Auto-Sync)
+try {
+  await sleep(1000);
+  const rssPath = 'rss.xml';
+  const existingRss = await ghRequest(rssPath);
+  if (existingRss && existingRss.content) {
+    let rssXml = Buffer.from(existingRss.content.replace(/\n/g, ''), 'base64').toString('utf-8');
+    const targetUrl = `https://www.daututaichinh.pro/${category}/${slug}.html`;
+    if (!rssXml.includes(targetUrl)) {
+      const nowRfc = new Date().toUTCString();
+      const safeTitle = (title || slug).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const safeDesc = (desc || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const catCap = category.charAt(0).toUpperCase() + category.slice(1);
+      
+      const newItem = `    <item>\n      <title>${safeTitle}</title>\n      <link>${targetUrl}</link>\n      <guid isPermaLink="true">${targetUrl}</guid>\n      <pubDate>${nowRfc}</pubDate>\n      <category>${catCap}</category>\n      <description>${safeDesc}</description>\n    </item>`;
+      
+      rssXml = rssXml.replace(/<lastBuildDate>[^<]*<\/lastBuildDate>/i, `<lastBuildDate>${nowRfc}</lastBuildDate>`);
+      if (rssXml.includes('<item>')) {
+        rssXml = rssXml.replace('<item>', `${newItem}\n    <item>`);
+      } else if (rssXml.includes('</channel>')) {
+        rssXml = rssXml.replace('</channel>', `${newItem}\n  </channel>`);
+      }
+
+      await ghRequest(rssPath, 'PUT', {
+        message: `Auto Google News RSS Update: Thêm ${slug}`,
+        content: Buffer.from(rssXml, 'utf-8').toString('base64'),
+        sha: existingRss.sha
+      });
+    }
+  }
+} catch(e) {}
 
   // 5. Auto Homepage (index.html) Sync - Đẩy bài mới nhất lên Top Trang Chủ (với Fresh SHA & Retry 3 lần)
   try {
@@ -398,6 +470,60 @@ ${bItemsHtml}    </div>`;
     });
   } catch(e) {
     // Graceful fallback: IndexNow error never breaks publication
+  }
+
+  // 5.6. Google Indexing API Instant Crawl Submission
+  try {
+    const gKey = {
+      client_email: "n8n-seo-bot@daututaichinh-seo.iam.gserviceaccount.com",
+      private_key: "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCxV/+poi2X2P2L\nPATNbRFMxeDaRdGgHoOJIYkvmJVLPYANVMRdjmlqu/GdEn3bnGXi1cCxknxSnbqg\nvAEDFxT8zscxkvXbnkv3oCUt+20XyAZar+KYfp1f3B1kkkJfIPgjzPzG7pOvdjVZ\nNTmZNRPkqiO8iqTAya+izGPgdS7JdsBJ9laVtCqskdltLpilI+BUBGFCt2W/QGS+\nbJEyEmhhKMdBx7Xc8BRE7b4ADm8r+nHJGaQiFm8TUnYb4f4rGw3BolHYm/uCkUbn\nbt+Wd0aTFYKL0WeRfTRT3F8sjxTsNPwwc2+Sbeo6mj9s8IR57UtdOU7+/sKEdV77\nbhseYXoBAgMBAAECggEABHDIpQ27iIbVamwZTq+BdGOsCqse4ZyB/KgLUFbIvjaP\nA0ZxGEqdlx+XoDA7WIlk/7YMeiXJ2SO77ZRnjhVA4EepMzOT1mjzTAMFi041YBgR\nGKo4yUq6VBEl50PGR62CqRrT5YNJzWXvVgmAJLbwhZRBCtKJ543lSPVHNvKYNlEp\nNbzpTCGRwgHLYyx7cSQZZAX/BEx/fqvRhJlPmRPN7jDnGRbz5zNNR8nFhGdlXL0Z\nNmdPgOGnrWTzNA/5Nqe4BRLcPUrV2xrGh0F3qetPLdWNQFgKvBvPvAH5EO1SEPfj\n/6QSvGDyhhcSOtofcLUlI586Jv3lDPHEADzh9Kx2pQKBgQDg/Hfgdgo6IbLGjLWr\n6wVe/306oWd18JWJD/+nmwGPX24EJG6M+9MVPT1tul1787kF8yIOgB2c4RtpiMOn\n35JsgMDt1GgcxxgQge+YbFv86M089veNoeYTR7TB8iy6SLc8PyN2P81uaussmgbd\nxTCLwA9Iyee+7uWwYBHdUnRLjwKBgQDJykbrRl+LNPvfZqehH+eCZzAYY0yJcXwv\nE9qNLRPPfccKkKBMRJxgDKw1uXVkxL3rNiOXeYrofy6wEDRyRwUrqPPn+H2i1jUY\nwEqPzSIi9ET7fx7yt4AQsgfvJRuHraNZ/Xgp7M6FAnKmkfXuBowZgfZsMuYFyxlI\n5Isq/VBZbwKBgQCyKtzX0UJ6FJOZrnZz5ZMETvkhxA3FlTcmKpg/Z34Nxvm9qAgv\n94CKckvCKHK9pR1hu8+9gfFxecaWhWrD90XiTPf7n1ivaW8CK5PMtgsGtmlJnR4f\neBVWMVPQvvJytwD8Yde4XgBWL697S6KiXvT5xqeT8ehnCJK2YO3kwdY8uwKBgEAN\nkFNwhDWI/Qad7Ent+avgG1kydAIQ3u2GrNIxY99yOnM1E10CTm0CuMtY8lWpSevW\nxJd5gklozaYfjrZTquV//OQ+cYr12ebgawqYf+R+i0MVx/odm24xROl5avK3gGm5\nVqJgQ/HepAwRuvHybBhQs6sGwRNHs9/6g96CiDXLAoGATCVmaFfWZeRSZtC7tin8\nYo8smOrNflj4Y5RBNKo/b3t7rV+E+HzslIg2Ia95cwGzYiCjckDXh09ntvJwQ2Cn\nPVnGuUvksDtKw4nC9SRb174CBcw3y4nSOucXluoD/ZQ0+IWyTC2V/c1iSmbwE5uK\nYa0kA5+zZXZN0nxzC5ftv5Y=\n-----END PRIVATE KEY-----\n"
+    };
+
+    let nodeCrypto = null;
+    try { nodeCrypto = require('crypto'); } catch(e) {}
+    if (nodeCrypto) {
+      const nowTs = Math.floor(Date.now() / 1000);
+      const b64U = (o) => Buffer.from(JSON.stringify(o)).toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+      const unsignedJwt = `${b64U({ alg: 'RS256', typ: 'JWT' })}.${b64U({
+        iss: gKey.client_email,
+        sub: gKey.client_email,
+        aud: 'https://oauth2.googleapis.com/token',
+        iat: nowTs,
+        exp: nowTs + 3600,
+        scope: 'https://www.googleapis.com/auth/indexing'
+      })}`;
+
+      const signer = nodeCrypto.createSign('RSA-SHA256');
+      signer.update(unsignedJwt);
+      signer.end();
+      const jwtSigned = `${unsignedJwt}.${signer.sign(gKey.private_key).toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_')}`;
+
+      const tRes = await makeRequest({
+        method: 'POST',
+        url: 'https://oauth2.googleapis.com/token',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=${jwtSigned}`,
+        json: true
+      });
+
+      if (tRes && tRes.access_token) {
+        await makeRequest({
+          method: 'POST',
+          url: 'https://indexing.googleapis.com/v3/urlNotifications:publish',
+          headers: {
+            'Authorization': `Bearer ${tRes.access_token}`,
+            'Content-Type': 'application/json'
+          },
+          body: {
+            url: livePostUrl,
+            type: 'URL_UPDATED'
+          },
+          json: true
+        });
+      }
+    }
+  } catch(e) {
+    // Fail silently so publisher never breaks
   }
 
 // 6. Answer Callback Query Telegram
