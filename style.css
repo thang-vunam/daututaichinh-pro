@@ -268,19 +268,16 @@ main {
 
   .nav-links {
     display: flex;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
     width: 100%;
     padding: 4px 0 0 0;
-    gap: 6px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+    gap: 4px 6px;
   }
 
-  .nav-links::-webkit-scrollbar {
-    display: none;
+  section[id] {
+    scroll-margin-top: 175px;
   }
   
   .nav-links a {
