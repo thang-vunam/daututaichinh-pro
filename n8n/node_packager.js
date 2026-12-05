@@ -1020,7 +1020,7 @@ ${faqSchemaTag}
         <a href="/market/" class="${category === 'market' ? 'active' : ''}">Thị trường</a>
         <a href="/download/">Tài liệu</a>
         <a href="/#contact">Liên hệ</a>
-        <a href="/co-phieu/" style="color:#fbbf24; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); border-radius:6px; padding:4px 10px; font-weight:600; text-decoration:none; transition:all 0.2s;"><i class="fa-solid fa-chart-line"></i> Data Hub</a>
+        <a href="/co-phieu/" style="color:#fbbf24; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); border-radius:6px; padding:4px 10px; font-weight:600; text-decoration:none; transition:all 0.2s;"><i class="fa-solid fa-chart-line"></i> Data</a>
       </nav>
     </div>
   </header>
