@@ -38,6 +38,14 @@
   <link rel="stylesheet" href="../lead-form.css" />
   <link rel="stylesheet" href="../chatbot.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    .faq-item .faq-answer { display: none; }
+    .faq-item.active .faq-answer { display: block; }
+    .faq-item .faq-question { color: #ffffff !important; }
+    .faq-item.active .faq-question { color: #fbbf24 !important; }
+    .faq-item .fa-chevron-down { transition: transform 0.2s ease; }
+    .faq-item.active .fa-chevron-down { transform: rotate(180deg); }
+  </style>
 
   <script type="application/ld+json">
   {
@@ -237,9 +245,9 @@
 
       <div class="faq-wrap" id="faq" style="margin-top: 30px; border-top: 1px solid #1e293b; padding-top: 20px;">
         <h2 style="color: #ffffff; font-size: 1.45rem; margin-bottom: 20px;">Câu hỏi thường gặp (FAQ)</h2>
-        <div class="faq-item active" style="margin-bottom: 15px; border: 1px solid #1e293b; border-radius: 8px; padding: 12px; background: #0f172a;">
-          <div class="faq-question" onclick="toggleFaq(this)" style="display: flex; justify-content: space-between; cursor: pointer; font-weight: bold; color: #fbbf24;"><span>1. Vì sao VN-Index tăng 0,34% lên 1.659,6 điểm nhưng số mã giảm lại gấp đôi số mã tăng?</span><i class="fa-solid fa-chevron-down" style="color: #38bdf8;"></i></div>
-          <div class="faq-answer" style="margin-top: 8px; color: #cbd5e1; font-size: 0.9rem; display: block;"><p>Do hiện tượng "xanh vỏ đỏ lòng": lực nâng đỡ chủ yếu đến từ nhóm Ngân hàng (TCB +2,74 điểm, VCB, CTG, BID) và VIC (+1,60 điểm), trong khi riêng VHM kéo giảm 6,95 điểm và hơn 200 mã trên sàn chìm trong sắc đỏ.</p></div>
+        <div class="faq-item" style="margin-bottom: 15px; border: 1px solid #1e293b; border-radius: 8px; padding: 12px; background: #0f172a;">
+          <div class="faq-question" onclick="toggleFaq(this)" style="display: flex; justify-content: space-between; cursor: pointer; font-weight: bold;"><span>1. Vì sao VN-Index tăng 0,34% lên 1.659,6 điểm nhưng số mã giảm lại gấp đôi số mã tăng?</span><i class="fa-solid fa-chevron-down" style="color: #38bdf8;"></i></div>
+          <div class="faq-answer" style="margin-top: 8px; color: #cbd5e1; font-size: 0.9rem;"><p>Do hiện tượng "xanh vỏ đỏ lòng": lực nâng đỡ chủ yếu đến từ nhóm Ngân hàng (TCB +2,74 điểm, VCB, CTG, BID) và VIC (+1,60 điểm), trong khi riêng VHM kéo giảm 6,95 điểm và hơn 200 mã trên sàn chìm trong sắc đỏ.</p></div>
         </div>
         <div class="faq-item" style="margin-bottom: 15px; border: 1px solid #1e293b; border-radius: 8px; padding: 12px; background: #0f172a;">
           <div class="faq-question" onclick="toggleFaq(this)" style="display: flex; justify-content: space-between; cursor: pointer; font-weight: bold; color: #f8fafc;"><span>2. Tại sao Ngân hàng Nhà nước chào mua USD giao ngay 25.500 VND nhưng chưa có ngân hàng nào bán?</span><i class="fa-solid fa-chevron-down" style="color: #38bdf8;"></i></div>
