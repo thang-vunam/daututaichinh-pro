@@ -2562,18 +2562,9 @@ Bạn có thể viết:
 
 
 
-                        <div style="display: flex; gap: 10px;">
-
-
-
-                            <input type="text" id="review-chat-instruction" placeholder="Ví dụ: viết lại dạng bảng so sánh thay vì gạch đầu dòng..." style="flex: 1; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); color: #e2e8f0; padding: 8px 12px; border-radius: 8px;" onkeydown="if(event.key==='Enter') chatEditDraft()" />
-
-
-
-                            <button class="btn btn-primary" id="btn-chat-edit" onclick="chatEditDraft()" style="display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-paper-plane"></i> Gửi</button>
-
-
-
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                            <input type="text" id="review-chat-instruction" placeholder="Ví dụ: viết lại dạng bảng so sánh thay vì gạch đầu dòng..." style="flex: 1 1 220px; min-width: 0; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); color: #e2e8f0; padding: 8px 12px; border-radius: 8px;" onkeydown="if(event.key==='Enter') chatEditDraft()" />
+                            <button class="btn btn-primary" id="btn-chat-edit" onclick="chatEditDraft()" style="display: flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0;"><i class="fa-solid fa-paper-plane"></i> Gửi</button>
                         </div>
 
 
@@ -2622,7 +2613,7 @@ Bạn có thể viết:
 
 
 
-                        <div class="link-builder-row">
+                        <div class="link-builder-row" style="flex-wrap: wrap;">
 
 
 
