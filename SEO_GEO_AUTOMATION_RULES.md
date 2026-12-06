@@ -140,3 +140,7 @@ Mọi bài viết sinh ra (từ AI Dashboard hoặc n8n) **BẮT BUỘC** tích 
 - **Kiểm thử Dương:** Xác minh thành phần vừa tạo/sửa chạy đúng cả logic lẫn hiển thị.
 - **Kiểm thử Âm (Phủ định toàn bộ `blog/` & `market/`):** Trước mỗi lần hoàn tất batch update, chạy quét phủ định toàn bộ danh sách file để phát hiện sớm mọi trang template cũ bị lọt lưới (`no_sidebar`, `no_article_layout`, `no_article_meta`, `no_vis_author`, `meta_before_H1`, `img HTTP != 200`, `JSON-LD invalid`, `fa-* without FontAwesome CDN`, `\n` text leak).
 - **Playwright E2E Checklist:** Bắt buộc xác minh đồng thời Header/Breadcrumb (không bị thanh ticker che ở `y=0`), `<h1>`, `.article-meta`, ảnh cover `naturalWidth > 0`, `<aside class="article-sidebar">` (*Bài viết cùng chủ đề*), Footer YMYL và không tràn ngang trên Mobile `390x844`.
+
+
+### §2.16 Đồng bộ tự động `rss.xml`
+- Mọi luồng xuất bản (`AI-Dashboard.html`, `n8n` workflow `I1s1oP386rgDTF0F`, và xuất bản thủ công) **BẮT BUỘC** cập nhật `<item>` mới và `<lastBuildDate>` lên đầu `rss.xml` ngay khi đăng bài, song song với `_catalog.json` và `sitemap.xml`.
