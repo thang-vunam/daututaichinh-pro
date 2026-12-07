@@ -273,6 +273,29 @@ try {
   }
 } catch(e) {}
 
+// 4a. Update rss.xml (Auto-RSS Sync)
+try {
+  const rssPath = 'rss.xml';
+  const existingRss = await ghRequest(rssPath);
+  if (existingRss && existingRss.content) {
+    let rssXml = Buffer.from(existingRss.content.split('\n').join(''), 'base64').toString('utf-8');
+    const targetUrl = `https://www.daututaichinh.pro/${category}/${slug}.html`;
+    if (!rssXml.includes(targetUrl)) {
+      const pubDate = new Date().toUTCString();
+      const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const catLabel = category === 'market' ? 'Market' : 'Blog';
+      const itemXml = `    <item>\n      <title>${esc(title)}</title>\n      <link>${targetUrl}</link>\n      <guid isPermaLink="true">${targetUrl}</guid>\n      <pubDate>${pubDate}</pubDate>\n      <category>${catLabel}</category>\n      <description>${esc(desc || title)}</description>\n    </item>\n`;
+      rssXml = rssXml.replace(/<lastBuildDate>.*?<\/lastBuildDate>/, `<lastBuildDate>${pubDate}</lastBuildDate>`);
+      rssXml = rssXml.replace('<item>', itemXml + '    <item>');
+      await ghRequest(rssPath, 'PUT', {
+        message: `Auto RSS Update: ${slug}`,
+        content: Buffer.from(rssXml, 'utf-8').toString('base64'),
+        sha: existingRss.sha
+      });
+    }
+  }
+} catch(e) {}
+
 // 4b. Update llms.txt (GEO / AI Bots Auto-Sync)
 try {
   const llmsPath = 'llms.txt';

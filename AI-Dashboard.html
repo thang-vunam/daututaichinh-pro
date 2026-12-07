@@ -11417,6 +11417,31 @@ ${JSON.stringify({
 
 
                 await updateSitemap(owner, repo, token, category, slug);
+                await updateRssXml(owner, repo, token, category, slug, (typeof currentDraft !== 'undefined' && currentDraft?.title) ? currentDraft.title : slug, (typeof currentDraft !== 'undefined' && currentDraft?.metaDescription) ? currentDraft.metaDescription : '');
+
+async function updateRssXml(owner, repo, token, category, slug, title, desc) {
+    try {
+        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/rss.xml`;
+        const res = await fetch(apiUrl, { headers: { 'Authorization': `token ${token}` } });
+        if (!res.ok) return;
+        const data = await res.json();
+        let xml = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ''))));
+        const url = `https://www.daututaichinh.pro/${category}/${slug}.html`;
+        if (xml.includes(url)) return;
+        const pubDate = new Date().toUTCString();
+        const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const catLabel = category === 'market' ? 'Market' : 'Blog';
+        const itemXml = `    <item>\n      <title>${esc(title)}</title>\n      <link>${url}</link>\n      <guid isPermaLink="true">${url}</guid>\n      <pubDate>${pubDate}</pubDate>\n      <category>${catLabel}</category>\n      <description>${esc(desc || title)}</description>\n    </item>\n`;
+        xml = xml.replace(/<lastBuildDate>.*?<\/lastBuildDate>/, `<lastBuildDate>${pubDate}</lastBuildDate>`);
+        xml = xml.replace('<item>', itemXml + '    <item>');
+        const b64 = btoa(unescape(encodeURIComponent(xml)));
+        await fetch(apiUrl, {
+            method: 'PUT',
+            headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: `Auto RSS: Thêm ${slug} vào rss.xml`, content: b64, sha: data.sha })
+        });
+    } catch (e) { console.warn('RSS update warning:', e); }
+}
 
 
 
