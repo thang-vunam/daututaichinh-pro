@@ -10,38 +10,18 @@
 
 
 
-  <!-- Google tag (gtag.js) -->
-
-
-
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-RJZJX69KDM"></script>
-
-
-
+  <!-- Google tag (gtag.js) - deferred after window.load for Mobile LCP/TBT -->
   <script>
-
-
-
     window.dataLayer = window.dataLayer || [];
-
-
-
     function gtag(){dataLayer.push(arguments);}
-
-
-
-    gtag('js', new Date());
-
-
-
-
-
-
-
-    gtag('config', 'G-RJZJX69KDM');
-
-
-
+    window.addEventListener('load', function() {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-RJZJX69KDM';
+      document.head.appendChild(s);
+      gtag('js', new Date());
+      gtag('config', 'G-RJZJX69KDM');
+    });
   </script>
 
 
@@ -222,6 +202,7 @@
 
 
 
+  <link rel="preload" href="style.css?v=editorial-2.2" as="style">
   <link rel="stylesheet" href="style.css?v=editorial-2.2">
 
 
