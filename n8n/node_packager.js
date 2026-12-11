@@ -723,7 +723,7 @@ if (typeof rawBody === 'string') {
 
 let processedBody = ensureSemanticHeadings(rawBody);
   // Guardrail: prevent LLM slip like "chi so VCB" -> "chi so VN30"
-  processedBody = processedBody.replace(/chỉ số\s+(?:<a[^>]*>.*?<\/a>|VCB|BID|CTG|TCB|MBB|ACB|VPB|SSI|VHM|VIC|FPT|HPG|MWG|GAS|MSN|VNM|SAB|PLX|POW|GVR|BCM|VJC|HDB|STB|TPB|VIB|SHB|SSB|BVH|VRE)\b/gi, "chỉ số VN30");
+  processedBody = processedBody.replace(/chỉ số\s*(?:<[^>]+>\s*)*(?:VCB|BID|CTG|TCB|MBB|ACB|VPB|SSI|VHM|VIC|FPT|HPG|MWG|GAS|MSN|VNM|SAB|PLX|POW|GVR|BCM|VJC|HDB|STB|TPB|VIB|SHB|SSB|BVH|VRE)(?:\s*</[^>]+>)*\b/gi, "chỉ số VN30");
 // Clean out any hallucinated 404 links first, then apply smart linking & whitelisted stock badges
 processedBody = sanitizeInternalLinks(processedBody);
 processedBody = applySmartLinking(processedBody, category, title);
