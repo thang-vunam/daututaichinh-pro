@@ -11418,6 +11418,37 @@ ${JSON.stringify({
 
                 await updateSitemap(owner, repo, token, category, slug);
                 await updateRssXml(owner, repo, token, category, slug, (typeof currentDraft !== 'undefined' && currentDraft?.title) ? currentDraft.title : slug, (typeof currentDraft !== 'undefined' && currentDraft?.metaDescription) ? currentDraft.metaDescription : '');
+                await updateNewsSitemap(owner, repo, token, category, slug, (typeof currentDraft !== 'undefined' && currentDraft?.title) ? currentDraft.title : slug);
+
+async function updateNewsSitemap(owner, repo, token, category, slug, title) {
+    try {
+        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/news-sitemap.xml`;
+        const res = await fetch(apiUrl, { headers: { 'Authorization': `token ${token}` } });
+        if (!res.ok) return;
+        const data = await res.json();
+        let xml = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ''))));
+        const url = `https://www.daututaichinh.pro/${category}/${slug}.html`;
+        const now = new Date();
+        const vnIso = new Date(now.getTime() + 7 * 3600 * 1000).toISOString().slice(0, 19) + '+07:00';
+        const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const cutoff = now.getTime() - 48 * 3600 * 1000;
+        const existingUrls = [...xml.matchAll(/<url>[\s\S]*?<\/url>/g)]
+            .map(m => m[0])
+            .filter(u => {
+                if (u.includes(url)) return false;
+                const dm = u.match(/<news:publication_date>([^<]+)<\/news:publication_date>/);
+                return dm ? new Date(dm[1]).getTime() >= cutoff : false;
+            });
+        const newBlock = `  <url>\n    <loc>${url}</loc>\n    <news:news>\n      <news:publication>\n        <news:name>Đầu tư &amp; Tài chính chuyên sâu</news:name>\n        <news:language>vi</news:language>\n      </news:publication>\n      <news:publication_date>${vnIso}</news:publication_date>\n      <news:title>${esc(title)}</news:title>\n    </news:news>\n  </url>`;
+        const newXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${[newBlock, ...existingUrls].join('\n')}\n</urlset>\n`;
+        const b64 = btoa(unescape(encodeURIComponent(newXml)));
+        await fetch(apiUrl, {
+            method: 'PUT',
+            headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: `Auto News Sitemap: Thêm ${slug}`, content: b64, sha: data.sha })
+        });
+    } catch (e) { console.warn('News sitemap update warning:', e); }
+}
 
 async function updateRssXml(owner, repo, token, category, slug, title, desc) {
     try {

@@ -296,6 +296,32 @@ try {
   }
 } catch(e) {}
 
+// 4a-bis. Update news-sitemap.xml (Google News 48h window)
+try {
+  const newsPath = 'news-sitemap.xml';
+  const existingNews = await ghRequest(newsPath);
+  if (existingNews && existingNews.content) {
+    let newsXml = Buffer.from(existingNews.content.split('\n').join(''), 'base64').toString('utf-8');
+    const targetUrl = `https://www.daututaichinh.pro/${category}/${slug}.html`;
+    const now = new Date();
+    const vnIso = new Date(now.getTime() + 7 * 3600 * 1000).toISOString().slice(0, 19) + '+07:00';
+    const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const cutoff = now.getTime() - 48 * 3600 * 1000;
+    const kept = (newsXml.match(/<url>[\s\S]*?<\/url>/g) || []).filter(u => {
+      if (u.includes(targetUrl)) return false;
+      const dm = u.match(/<news:publication_date>([^<]+)<\/news:publication_date>/);
+      return dm ? new Date(dm[1]).getTime() >= cutoff : false;
+    });
+    const newBlock = `  <url>\n    <loc>${targetUrl}</loc>\n    <news:news>\n      <news:publication>\n        <news:name>Đầu tư &amp; Tài chính chuyên sâu</news:name>\n        <news:language>vi</news:language>\n      </news:publication>\n      <news:publication_date>${vnIso}</news:publication_date>\n      <news:title>${esc(title)}</news:title>\n    </news:news>\n  </url>`;
+    const finalXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${[newBlock, ...kept].join('\n')}\n</urlset>\n`;
+    await ghRequest(newsPath, 'PUT', {
+      message: `Auto News Sitemap: ${slug}`,
+      content: Buffer.from(finalXml, 'utf-8').toString('base64'),
+      sha: existingNews.sha
+    });
+  }
+} catch(e) {}
+
 // 4b. Update llms.txt (GEO / AI Bots Auto-Sync)
 try {
   const llmsPath = 'llms.txt';
