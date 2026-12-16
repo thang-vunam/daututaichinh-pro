@@ -436,7 +436,8 @@ try {
       </div>
     </div>`;
 
-    const sortedBlog = [...blogCat].sort((a,b)=> (b.date||'').localeCompare(a.date||'')).slice(0, 3);
+    const normDate = (d) => { const m = (d||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : (d||''); };
+    const sortedBlog = [...blogCat].sort((a,b)=> normDate(b.date).localeCompare(normDate(a.date))).slice(0, 3);
     let bItemsHtml = '';
     sortedBlog.forEach((b) => {
       bItemsHtml += `      <article class="blog-card-item">
@@ -446,7 +447,7 @@ try {
             <span class="card-date">${formatVnDate(b.date)}</span>
           </div>
           <h3 class="blog-card-title">${b.title}</h3>
-          <p class="blog-card-desc">${b.desc || ''}</p>
+          <p class="blog-card-desc">${b.desc || b.summary || ''}</p>
         </div>
         <a href="/blog/${b.slug}.html" class="card-link-gold">Đọc bài viết →</a>
       </article>
