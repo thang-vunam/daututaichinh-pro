@@ -2,6 +2,17 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://www.daututaichinh.pro/market/nhan-dinh-thi-truong-chung-khoan-17-12-2026-giang-co-duoi-1660-diem.html</loc>
+    <news:news>
+      <news:publication>
+        <news:name>Đầu tư &amp; Tài chính chuyên sâu</news:name>
+        <news:language>vi</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-17T07:39:58+07:00</news:publication_date>
+      <news:title>Nhận định thị trường chứng khoán 17/12: VN-Index giằng co</news:title>
+    </news:news>
+  </url>
+<url>
     <loc>https://www.daututaichinh.pro/market/nhan-dinh-thi-truong-chung-khoan-16-12-vn-index-thu-thach-vung-ho-tro-khoi.html</loc>
     <news:news>
       <news:publication>
@@ -10,17 +21,6 @@
       </news:publication>
       <news:publication_date>2026-12-16T07:48:40+07:00</news:publication_date>
       <news:title>Nhận định thị trường chứng khoán 16/12: VN-Index thử thách</news:title>
-    </news:news>
-  </url>
-<url>
-    <loc>https://www.daututaichinh.pro/market/nhan-dinh-thi-truong-chung-khoan-15-12-2026-vn-index-rung-lac-vung-1680.html</loc>
-    <news:news>
-      <news:publication>
-        <news:name>Đầu tư &amp; Tài chính chuyên sâu</news:name>
-        <news:language>vi</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-15T07:38:14+07:00</news:publication_date>
-      <news:title>Nhận định thị trường chứng khoán 15/12: VN-Index rung lắc</news:title>
     </news:news>
   </url>
 </urlset>
