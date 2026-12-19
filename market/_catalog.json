@@ -1,33 +1,5 @@
 [
   {
-    "title": "Thị trường chứng khoán 18/12/2026: VN-Index mất mốc 1.650",
-    "slug": "vn-index-mat-moc-1650-diem-18-12-2026",
-    "desc": "VN-Index mất mốc 1.650 điểm ngày 18/12/2026, thanh khoản HOSE đạt 12.697 tỷ đồng, khối ngoại bán ròng 746,7 tỷ đồng. Xem nhận định kỹ thuật và chiến lược.",
-    "date": "2026-12-18",
-    "category": "market"
-  },
-  {
-    "title": "Nhận định thị trường chứng khoán 17/12: VN-Index giằng co",
-    "slug": "nhan-dinh-thi-truong-chung-khoan-17-12-2026-giang-co-duoi-1660-diem",
-    "desc": "VN-Index giằng co đóng cửa tại 1.657,60 điểm, thanh khoản HOSE đạt 12.314 tỷ đồng, khối ngoại bán ròng 589 tỷ đồng. Phân tích kịch bản giao dịch 17/12.",
-    "date": "2026-12-17",
-    "category": "market"
-  },
-  {
-    "title": "Nhận định thị trường chứng khoán 16/12: VN-Index thử thách",
-    "slug": "nhan-dinh-thi-truong-chung-khoan-16-12-vn-index-thu-thach-vung-ho-tro-khoi",
-    "desc": "Nhận định thị trường chứng khoán 16/12: VN-Index thử thách vùng hỗ trợ, khối ngoại quay lại gom ròng. Phân tích xu hướng thị trường tài chính.",
-    "date": "2026-12-16",
-    "category": "market"
-  },
-  {
-    "title": "Nhận định thị trường chứng khoán 15/12: VN-Index rung lắc",
-    "slug": "nhan-dinh-thi-truong-chung-khoan-15-12-2026-vn-index-rung-lac-vung-1680",
-    "desc": "Phân tích chứng khoán ngày 15/12: VN-Index chốt phiên trước tại 1.662,02 điểm (+0,12%), áp lực bán tại kháng cự 1.680 điểm. Thanh khoản thấp, chiến lược giao",
-    "date": "2026-12-15",
-    "category": "market"
-  },
-  {
     "title": "Sự thật đằng sau mốc 1.660 điểm: 5 điểm nóng trái chiều trên thị trường chứng khoán tuần 14–18/12/2026",
     "slug": "su-that-dang-sau-moc-1660-diem-chung-khoan-tuan-14-18-12-2026",
     "desc": "VN-Index neo ở 1.660,10 điểm nhờ trụ VIC dù khối ngoại bán ròng 2.328,9 tỷ đồng. Đánh giá kịch bản tuần 14–18/12/2026 và vùng định giá P/E 10,3 lần.",
@@ -49,12 +21,33 @@
     "summary": "Nhận định thị trường chứng khoán 10/12/2026: VN-Index đóng cửa 1.671,98 điểm (+1,77%), thanh khoản HOSE 14.433 tỷ, khối ngoại mua ròng +406 tỷ."
   },
   {
+    "title": "Thị trường chứng khoán 09/12/2026: VN-Index chịu áp lực rung lắc",
+    "slug": "thi-truong-chung-khoan-09-12-2026",
+    "desc": "VN-Index 09/12/2026 đối mặt áp lực rung lắc quanh 1.642 điểm, thanh khoản HOSE đạt 20.596 tỷ đồng, khối ngoại bán ròng mạnh tập trung vào cổ phiếu MCH.",
+    "date": "2026-12-09",
+    "category": "market"
+  },
+  {
+    "title": "Nhận định thị trường 08/12: VN-Index thận trọng vùng 1.650 điểm",
+    "slug": "nhan-dinh-thi-truong-08-12-vn-index-than-trong-vung-1650-diem",
+    "desc": "VN-Index giằng co quanh 1.657 điểm với thanh khoản HOSE đạt 14.069 tỷ đồng. Khối ngoại mua ròng 50,7 tỷ đồng. Cập nhật chiến lược đầu tư ngày 08/12/2026.",
+    "date": "2026-12-08",
+    "category": "market"
+  },
+  {
     "slug": "5-nghich-ly-ky-quac-chi-phoi-thi-truong-tai-chinh-phep-thu-1700-diem",
     "title": "5 Nghịch Lý Kỳ Quặc Đang Chi Phối Thị Trường Tài Chính: Nhà Đầu Tư Cần Làm Gì Trước \"Phép Thử\" 1.700 Điểm?",
     "date": "06/12/2026",
     "category": "market",
     "image": "/market/cover-5-nghich-ly-thi-truong-1700.jpg",
     "summary": "Phân tích 5 nghịch lý vĩ mô và dòng tiền đang chi phối VN-Index trước phép thử 1.700 điểm: NHNN mua USD, VHM kéo chỉ số, Fed 99% tăng lãi suất và chiến lược 80% tiền mặt."
+  },
+  {
+    "title": "Nhận định thị trường chứng khoán 04/12: VN-Index mất mốc 1.650 điểm, áp lực bán ròng từ khối ngoại gia tăng",
+    "slug": "nhan-dinh-thi-truong-chung-khoan-04-12-2026-vn-index-mat-moc-1650-diem",
+    "desc": "Nhận định thị trường chứng khoán 04/12/2026: VN-Index thủng mốc 1.650 điểm khi đóng cửa tại 1.649,74 điểm (-1,20%), thanh khoản toàn sàn HOSE đạt 12.875 tỷ",
+    "date": "2026-12-04",
+    "category": "market"
   },
   {
     "title": "Nhận định thị trường chứng khoán 03/12/2026: Áp lực từ nhóm ngân hàng, VN-Index thử thách vùng hỗ trợ",
@@ -152,6 +145,13 @@
     "slug": "thao-kip-no-tam-ly-thi-truong-chung-khoan-02-11-2026",
     "desc": "VN-Index điều chỉnh về 1.741 điểm, liệu là rủi ro hay cơ hội? Khám phá 4 sự thật ngược đời về dòng tiền ngoại, định giá rẻ và lợi nhuận doanh nghiệp Q3/2026.",
     "date": "2026-11-02",
+    "category": "market"
+  },
+  {
+    "title": "Định giá cổ phiếu FPT 2026: Đắt hay rẻ? Vùng mua an toàn và kịch bản bứt phá",
+    "slug": "dinh-gia-co-phieu-fpt-2026-vung-mua-an-toan",
+    "desc": "Phân tích định giá cổ phiếu FPT 2026 định lượng: Mổ xẻ P/E 9.61x so với trung bình 5 năm, tăng trưởng EPS 22%, tỷ suất cổ tức tiền mặt và máy tính biên an toàn (Margin of Safety) cho nhà đầu tư.",
+    "date": "2026-10-31",
     "category": "market"
   },
   {
@@ -376,48 +376,6 @@
     "slug": "nhan-dinh-thi-truong-16-03-20-03-2026",
     "desc": "Nhận định thị trường chứng khoán Việt Nam tuần 16/03 – 20/03/2026. Phân tích VN-Index, dòng tiền và các nhóm ngành nổi bật.",
     "date": "2026-03-20",
-    "category": "market"
-  },
-  {
-    "title": "Định giá cổ phiếu FPT 2026: Đắt hay rẻ? Vùng mua an toàn và kịch bản bứt phá",
-    "slug": "dinh-gia-co-phieu-fpt-2026-vung-mua-an-toan",
-    "desc": "Phân tích định giá cổ phiếu FPT 2026 định lượng: Mổ xẻ P/E 9.61x so với trung bình 5 năm, tăng trưởng EPS 22%, tỷ suất cổ tức tiền mặt và máy tính biên an toàn (Margin of Safety) cho nhà đầu tư.",
-    "date": "2026-10-31",
-    "category": "market"
-  },
-  {
-    "title": "Nhận định thị trường 08/12: VN-Index thận trọng vùng 1.650 điểm",
-    "slug": "nhan-dinh-thi-truong-08-12-vn-index-than-trong-vung-1650-diem",
-    "desc": "VN-Index giằng co quanh 1.657 điểm với thanh khoản HOSE đạt 14.069 tỷ đồng. Khối ngoại mua ròng 50,7 tỷ đồng. Cập nhật chiến lược đầu tư ngày 08/12/2026.",
-    "date": "",
-    "category": "market"
-  },
-  {
-    "title": "Nhận định thị trường chứng khoán 04/12: VN-Index mất mốc 1.650 điểm, áp lực bán ròng từ khối ngoại gia tăng",
-    "slug": "nhan-dinh-thi-truong-chung-khoan-04-12-2026-vn-index-mat-moc-1650-diem",
-    "desc": "Nhận định thị trường chứng khoán 04/12/2026: VN-Index thủng mốc 1.650 điểm khi đóng cửa tại 1.649,74 điểm (-1,20%), thanh khoản toàn sàn HOSE đạt 12.875 tỷ",
-    "date": "",
-    "category": "market"
-  },
-  {
-    "title": "Tháo Kíp Nổ Tâm Lý Thị Trường Chứng Khoán Tuần 02/11–06/11/2026: 5 Sự Thật Ngược Đời Phía Sau Nhịp Điều Chỉnh",
-    "slug": "test-preview",
-    "desc": "Mô tả bài viết",
-    "date": "",
-    "category": "market"
-  },
-  {
-    "title": "Chiến lược lướt sóng chứng khoán và bất động sản bùng nổ",
-    "slug": "test_e2e_article",
-    "desc": "Khám phá chiến lược lướt sóng nhóm chứng khoán và bất động sản khi thanh khoản bùng nổ toàn diện. Xem ngay kịch bản giao dịch tối ưu hóa lợi nhuận T+ tại đây!",
-    "date": "",
-    "category": "market"
-  },
-  {
-    "title": "Thị trường chứng khoán 09/12/2026: VN-Index chịu áp lực rung lắc",
-    "slug": "thi-trường-chung-khoan-09-12-2026",
-    "desc": "VN-Index 09/12/2026 đối mặt áp lực rung lắc quanh 1.642 điểm, thanh khoản HOSE đạt 20.596 tỷ đồng, khối ngoại bán ròng mạnh tập trung vào cổ phiếu MCH.",
-    "date": "",
     "category": "market"
   }
 ]
