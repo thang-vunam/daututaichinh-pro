@@ -35,6 +35,11 @@
       "source": "/bao-hiem.html",
       "destination": "/baohiem",
       "permanent": true
+    },
+    {
+      "source": "/market/thi-tr%C6%B0%E1%BB%9Dng-chung-khoan-09-12-2026.html",
+      "destination": "/market/thi-truong-chung-khoan-09-12-2026.html",
+      "permanent": true
     }
   ]
 }
